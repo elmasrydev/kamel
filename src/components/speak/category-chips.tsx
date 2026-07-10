@@ -1,0 +1,97 @@
+import { ScrollView, StyleSheet, Pressable } from 'react-native';
+
+import { ThemedText } from '@/components/themed-text';
+import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+import type { Category, Lang } from '@/store/types';
+
+interface Props {
+  categories: Category[];
+  selectedId: string | null;
+  onSelect: (id: string | null) => void;
+  language: Lang;
+  allLabel: string;
+}
+
+export function CategoryChips({ categories, selectedId, onSelect, language, allLabel }: Props) {
+  const theme = useTheme();
+
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={styles.row}>
+      <Chip
+        label={allLabel}
+        icon="⭐"
+        active={selectedId === null}
+        accent={theme.text}
+        onPress={() => onSelect(null)}
+      />
+      {categories.map((cat) => (
+        <Chip
+          key={cat.id}
+          label={cat.name[language]}
+          icon={cat.icon}
+          active={selectedId === cat.id}
+          accent={cat.color}
+          onPress={() => onSelect(cat.id)}
+        />
+      ))}
+    </ScrollView>
+  );
+}
+
+function Chip({
+  label,
+  icon,
+  active,
+  accent,
+  onPress,
+}: {
+  label: string;
+  icon: string;
+  active: boolean;
+  accent: string;
+  onPress: () => void;
+}) {
+  const theme = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      style={[
+        styles.chip,
+        { backgroundColor: active ? accent : theme.backgroundElement },
+      ]}>
+      <ThemedText style={styles.chipIcon}>{icon}</ThemedText>
+      <ThemedText
+        type="smallBold"
+        style={{ color: active ? '#ffffff' : theme.text }}
+        numberOfLines={1}>
+        {label}
+      </ThemedText>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: {
+    gap: Spacing.two,
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.two,
+    alignItems: 'center',
+  },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.one,
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.two,
+    borderRadius: 999,
+  },
+  chipIcon: {
+    fontSize: 18,
+  },
+});

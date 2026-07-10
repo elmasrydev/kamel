@@ -1,0 +1,168 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+
+import { buildSeedData, SEED_VERSION } from './seed';
+import type { Action, AudioSource, Category, Lang, Settings } from './types';
+
+let idCounter = 0;
+function makeId(prefix: string): string {
+  idCounter += 1;
+  return `${prefix}-${Date.now().toString(36)}-${idCounter}`;
+}
+
+interface AppState {
+  categories: Category[];
+  actions: Action[];
+  settings: Settings;
+  seedVersion: number;
+  hydrated: boolean;
+
+  setLanguage: (language: Lang) => void;
+
+  toggleCategoryActive: (id: string) => void;
+  toggleActionActive: (id: string) => void;
+
+  addCategory: (input: Pick<Category, 'name' | 'icon' | 'color'>) => Category;
+  updateCategory: (id: string, patch: Partial<Pick<Category, 'name' | 'icon' | 'color'>>) => void;
+  deleteCategory: (id: string) => void;
+
+  addAction: (input: Pick<Action, 'categoryId' | 'label'>) => Action;
+  updateAction: (id: string, patch: Partial<Pick<Action, 'label' | 'categoryId'>>) => void;
+  deleteAction: (id: string) => void;
+  setActionAudio: (id: string, lang: Lang, source: AudioSource) => void;
+}
+
+function nextOrder(items: { order: number }[]): number {
+  return items.reduce((max, item) => Math.max(max, item.order), -1) + 1;
+}
+
+/**
+ * Merge freshly-built preset data into a persisted set, adding presets the
+ * user has never seen while preserving their toggles/edits on existing ones.
+ */
+function mergePresets(
+  persistedCategories: Category[],
+  persistedActions: Action[],
+): { categories: Category[]; actions: Action[] } {
+  const seed = buildSeedData();
+  const existingCatIds = new Set(persistedCategories.map((c) => c.id));
+  const existingActionIds = new Set(persistedActions.map((a) => a.id));
+
+  const categories = [
+    ...persistedCategories,
+    ...seed.categories.filter((c) => !existingCatIds.has(c.id)),
+  ];
+  const actions = [
+    ...persistedActions,
+    ...seed.actions.filter((a) => !existingActionIds.has(a.id)),
+  ];
+  return { categories, actions };
+}
+
+const initial = buildSeedData();
+
+export const useAppStore = create<AppState>()(
+  persist(
+    (set) => ({
+      categories: initial.categories,
+      actions: initial.actions,
+      settings: { language: 'en' },
+      seedVersion: SEED_VERSION,
+      hydrated: false,
+
+      setLanguage: (language) => set((s) => ({ settings: { ...s.settings, language } })),
+
+      toggleCategoryActive: (id) =>
+        set((s) => ({
+          categories: s.categories.map((c) =>
+            c.id === id ? { ...c, isActive: !c.isActive } : c,
+          ),
+        })),
+
+      toggleActionActive: (id) =>
+        set((s) => ({
+          actions: s.actions.map((a) => (a.id === id ? { ...a, isActive: !a.isActive } : a)),
+        })),
+
+      addCategory: (input) => {
+        const category: Category = {
+          id: makeId('cat'),
+          name: input.name,
+          icon: input.icon,
+          color: input.color,
+          isPreset: false,
+          isActive: true,
+          order: 0,
+        };
+        set((s) => ({ categories: [...s.categories, { ...category, order: nextOrder(s.categories) }] }));
+        return category;
+      },
+
+      updateCategory: (id, patch) =>
+        set((s) => ({
+          categories: s.categories.map((c) => (c.id === id ? { ...c, ...patch } : c)),
+        })),
+
+      deleteCategory: (id) =>
+        set((s) => ({
+          categories: s.categories.filter((c) => c.id !== id),
+          actions: s.actions.filter((a) => a.categoryId !== id),
+        })),
+
+      addAction: (input) => {
+        const action: Action = {
+          id: makeId('act'),
+          categoryId: input.categoryId,
+          label: input.label,
+          audio: { en: { kind: 'tts' }, ar: { kind: 'tts' } },
+          isPreset: false,
+          isActive: true,
+          order: 0,
+        };
+        set((s) => ({
+          actions: [
+            ...s.actions,
+            { ...action, order: nextOrder(s.actions.filter((a) => a.categoryId === input.categoryId)) },
+          ],
+        }));
+        return action;
+      },
+
+      updateAction: (id, patch) =>
+        set((s) => ({
+          actions: s.actions.map((a) => (a.id === id ? { ...a, ...patch } : a)),
+        })),
+
+      deleteAction: (id) =>
+        set((s) => ({ actions: s.actions.filter((a) => a.id !== id) })),
+
+      setActionAudio: (id, lang, source) =>
+        set((s) => ({
+          actions: s.actions.map((a) =>
+            a.id === id ? { ...a, audio: { ...a.audio, [lang]: source } } : a,
+          ),
+        })),
+    }),
+    {
+      name: 'galta-store-v1',
+      storage: createJSONStorage(() => AsyncStorage),
+      partialize: (s) => ({
+        categories: s.categories,
+        actions: s.actions,
+        settings: s.settings,
+        seedVersion: s.seedVersion,
+      }),
+      onRehydrateStorage: () => (state) => {
+        if (!state) return;
+        if (state.seedVersion !== SEED_VERSION) {
+          const merged = mergePresets(state.categories, state.actions);
+          state.categories = merged.categories;
+          state.actions = merged.actions;
+          state.seedVersion = SEED_VERSION;
+        }
+        state.hydrated = true;
+      },
+    },
+  ),
+);
