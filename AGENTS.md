@@ -13,6 +13,14 @@ Read the exact versioned docs at https://docs.expo.dev/versions/v57.0.0/ before 
 - Fonts: Lexend (Latin) + IBM Plex Sans Arabic — resolved via `src/constants/fonts.ts` (`fontFamily`, `getTextStyle`) and the `useTypography()` / `useLanguageFont()` hooks. Never hardcode font family names in components.
 - Direction: `useRTL()` hook (`src/hooks/use-rtl.ts`) in components, `src/lib/rtl.ts` statics elsewhere. Prefer logical properties (marginStart/End, start/end). Language switch triggers `I18nManager.forceRTL` + app reload (`src/lib/reload.ts`).
 
+## Design system ("calm, clear, caring")
+
+- All tokens live in `src/constants/theme.ts` — never hardcode hex colors, radii, or shadows in components. Brand blue `primary` + `primarySoft` for chrome; category colors are content-only (speak grid).
+- Buttons: always `AppButton` (`src/components/ui/app-button.tsx`) — pill, heights 40/48/56, variants primary/soft/outline/ghost/danger/dangerSoft.
+- Radii: `Radius.sm` 12 inputs, `md` 16 rows, `lg` 20 cards, `xl` 28 sheets, `full` pills. Shadows: only `Shadows.card` and `Shadows.floating`.
+- Text inputs align to their content script (see `Field`'s `script` prop), not the UI direction.
+- Verify visual changes with `maestro test e2e/galta-design-check.yaml`.
+
 ## Commands
 
 - `npm test` — jest (jest-expo preset), tests in `src/__tests__/`.
