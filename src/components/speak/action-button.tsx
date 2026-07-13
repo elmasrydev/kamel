@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Animated, Platform, Pressable, StyleSheet } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
@@ -15,7 +15,9 @@ interface Props {
 
 export function ActionButton({ action, language, accent }: Props) {
   const [speaking, setSpeaking] = useState(false);
-  const scale = useRef(new Animated.Value(1)).current;
+  // Lazy state instead of a ref: the React Compiler forbids reading refs
+  // during render, and the Animated node must be stable across renders.
+  const [scale] = useState(() => new Animated.Value(1));
 
   const onPress = useCallback(() => {
     if (Platform.OS !== 'web') {

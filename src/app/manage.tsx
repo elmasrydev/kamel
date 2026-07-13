@@ -10,7 +10,6 @@ import { LanguageToggle } from '@/components/manage/language-toggle';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
 import type { Action, Category } from '@/store/types';
 import { useAppStore } from '@/store/useAppStore';
 
@@ -19,7 +18,6 @@ type ActionEditorState = { open: boolean; categoryId: string; action: Action | n
 
 export default function ManageScreen() {
   const { t } = useTranslation();
-  const theme = useTheme();
   const language = useAppStore((s) => s.settings.language);
   const categories = useAppStore((s) => s.categories);
   const actions = useAppStore((s) => s.actions);
@@ -90,12 +88,19 @@ export default function ManageScreen() {
         </ScrollView>
       </SafeAreaView>
 
+      {/* key remounts each editor per open so its state re-initializes from props */}
       <CategoryEditor
+        key={catEditor.open ? `cat-${catEditor.category?.id ?? 'new'}` : 'cat-closed'}
         visible={catEditor.open}
         category={catEditor.category}
         onClose={() => setCatEditor({ open: false, category: null })}
       />
       <ActionEditor
+        key={
+          actEditor.open
+            ? `act-${actEditor.categoryId}-${actEditor.action?.id ?? 'new'}`
+            : 'act-closed'
+        }
         visible={actEditor.open}
         categoryId={actEditor.categoryId}
         action={actEditor.action}

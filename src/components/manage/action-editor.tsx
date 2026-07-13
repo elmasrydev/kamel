@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from 'react-native';
 
@@ -22,6 +22,9 @@ const emptyAudio: Record<Lang, AudioSource> = {
   ar: { kind: 'tts' },
 };
 
+// Module-level so the React Compiler doesn't see an impure call in render scope.
+const newRecordingId = (lang: Lang) => `rec-${lang}-${Date.now()}`;
+
 export function ActionEditor({ visible, categoryId, action, onClose }: Props) {
   const { t } = useTranslation();
   const addAction = useAppStore((s) => s.addAction);
@@ -29,21 +32,15 @@ export function ActionEditor({ visible, categoryId, action, onClose }: Props) {
   const setActionAudio = useAppStore((s) => s.setActionAudio);
   const recorder = useVoiceRecorder();
 
-  const [labelEn, setLabelEn] = useState('');
-  const [labelAr, setLabelAr] = useState('');
-  const [audio, setAudio] = useState<Record<Lang, AudioSource>>(emptyAudio);
+  // State initializes from the edited action; the parent remounts this editor
+  // (via key) every time it opens, so no reset effect is needed.
+  const [labelEn, setLabelEn] = useState(action?.label.en ?? '');
+  const [labelAr, setLabelAr] = useState(action?.label.ar ?? '');
+  const [audio, setAudio] = useState<Record<Lang, AudioSource>>(() =>
+    action ? { ...action.audio } : emptyAudio,
+  );
   const [recordingLang, setRecordingLang] = useState<Lang | null>(null);
   const [pendingUris, setPendingUris] = useState<string[]>([]);
-
-  useEffect(() => {
-    if (visible) {
-      setLabelEn(action?.label.en ?? '');
-      setLabelAr(action?.label.ar ?? '');
-      setAudio(action ? { ...action.audio } : emptyAudio);
-      setRecordingLang(null);
-      setPendingUris([]);
-    }
-  }, [visible, action]);
 
   const langLabel = (lang: Lang) => (lang === 'en' ? t('manage.english') : t('manage.arabic'));
   const draftLabel = (lang: Lang) => (lang === 'en' ? labelEn : labelAr).trim();
@@ -61,7 +58,7 @@ export function ActionEditor({ visible, categoryId, action, onClose }: Props) {
 
   const toggleRecord = async (lang: Lang) => {
     if (recordingLang === lang) {
-      const uri = await recorder.stopAndSave(`rec-${lang}-${Date.now()}`);
+      const uri = await recorder.stopAndSave(newRecordingId(lang));
       setRecordingLang(null);
       if (uri) {
         // drop any earlier uncommitted take for this language

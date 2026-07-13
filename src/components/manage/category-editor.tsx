@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -25,19 +25,12 @@ export function CategoryEditor({ visible, category, onClose }: Props) {
   const addCategory = useAppStore((s) => s.addCategory);
   const updateCategory = useAppStore((s) => s.updateCategory);
 
-  const [nameEn, setNameEn] = useState('');
-  const [nameAr, setNameAr] = useState('');
-  const [icon, setIcon] = useState('⭐');
-  const [color, setColor] = useState(PALETTE[0]);
-
-  useEffect(() => {
-    if (visible) {
-      setNameEn(category?.name.en ?? '');
-      setNameAr(category?.name.ar ?? '');
-      setIcon(category?.icon ?? '⭐');
-      setColor(category?.color ?? PALETTE[0]);
-    }
-  }, [visible, category]);
+  // State initializes from the edited category; the parent remounts this
+  // editor (via key) every time it opens, so no reset effect is needed.
+  const [nameEn, setNameEn] = useState(category?.name.en ?? '');
+  const [nameAr, setNameAr] = useState(category?.name.ar ?? '');
+  const [icon, setIcon] = useState(category?.icon ?? '⭐');
+  const [color, setColor] = useState(category?.color ?? PALETTE[0]);
 
   const canSave = nameEn.trim().length > 0 && nameAr.trim().length > 0 && icon.trim().length > 0;
 
