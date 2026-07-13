@@ -2,7 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { AppButton } from '@/components/ui/app-button';
+import { Radius, Shadows, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { Action, Category, Lang } from '@/store/types';
 import { useAppStore } from '@/store/useAppStore';
@@ -46,7 +47,7 @@ export function CategorySection({
   };
 
   return (
-    <View style={[styles.card, { backgroundColor: theme.backgroundElement }]}>
+    <View style={[styles.card, Shadows.card, { backgroundColor: theme.surface }]}>
       <View style={styles.header}>
         <View style={[styles.iconBadge, { backgroundColor: category.color }]}>
           <ThemedText style={styles.icon}>{category.icon}</ThemedText>
@@ -77,7 +78,7 @@ export function CategorySection({
 
       <View style={styles.actions}>
         {actions.map((action) => (
-          <View key={action.id} style={[styles.actionRow, { borderTopColor: theme.background }]}>
+          <View key={action.id} style={[styles.actionRow, { borderTopColor: theme.border }]}>
             <Pressable style={styles.actionLabel} onPress={() => onEditAction(action)}>
               <ThemedText numberOfLines={1}>{action.label[language]}</ThemedText>
             </Pressable>
@@ -97,14 +98,14 @@ export function CategorySection({
         ))}
       </View>
 
-      <Pressable
+      <AppButton
+        title={`+ ${t('manage.addAction')}`}
+        variant="soft"
+        size="sm"
+        fullWidth
+        style={styles.addAction}
         onPress={() => onAddAction(category.id)}
-        style={[styles.addAction, { borderColor: theme.backgroundSelected }]}
-        accessibilityRole="button">
-        <ThemedText type="smallBold" themeColor="textSecondary">
-          + {t('manage.addAction')}
-        </ThemedText>
-      </Pressable>
+      />
     </View>
   );
 }
@@ -118,9 +119,12 @@ function TextButton({
   onPress: () => void;
   destructive?: boolean;
 }) {
+  const theme = useTheme();
   return (
     <Pressable onPress={onPress} hitSlop={8}>
-      <ThemedText type="smallBold" style={destructive ? { color: '#EF4444' } : { color: '#3c87f7' }}>
+      <ThemedText
+        type="smallBold"
+        style={{ color: destructive ? theme.danger : theme.primary }}>
         {label}
       </ThemedText>
     </Pressable>
@@ -129,7 +133,7 @@ function TextButton({
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: Spacing.four,
+    borderRadius: Radius.lg,
     padding: Spacing.three,
     gap: Spacing.two,
   },
@@ -171,10 +175,5 @@ const styles = StyleSheet.create({
   },
   addAction: {
     marginTop: Spacing.one,
-    paddingVertical: Spacing.two,
-    borderRadius: Spacing.three,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    alignItems: 'center',
   },
 });

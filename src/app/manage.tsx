@@ -9,6 +9,7 @@ import { CategorySection } from '@/components/manage/category-section';
 import { LanguageToggle } from '@/components/manage/language-toggle';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { AppButton } from '@/components/ui/app-button';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import type { Action, Category } from '@/store/types';
 import { useAppStore } from '@/store/useAppStore';
@@ -61,13 +62,12 @@ export default function ManageScreen() {
             <ThemedText type="smallBold" themeColor="textSecondary">
               {t('manage.categories')}
             </ThemedText>
-            <Pressable
+            <AppButton
+              title={`+ ${t('manage.addCategory')}`}
+              variant="soft"
+              size="sm"
               onPress={() => setCatEditor({ open: true, category: null })}
-              accessibilityRole="button">
-              <ThemedText type="smallBold" style={{ color: '#3c87f7' }}>
-                + {t('manage.addCategory')}
-              </ThemedText>
-            </Pressable>
+            />
           </View>
 
           {sortedCategories.map((category) => (

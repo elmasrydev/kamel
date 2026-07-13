@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { AppButton } from '@/components/ui/app-button';
+import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { AudioSource, Lang } from '@/store/types';
 
@@ -39,7 +40,7 @@ export function VoiceRow({
   const theme = useTheme();
 
   return (
-    <View style={[styles.row, { backgroundColor: theme.backgroundElement }]}>
+    <View style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}>
       <View style={styles.info}>
         <ThemedText type="smallBold">{langLabel}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
@@ -47,38 +48,27 @@ export function VoiceRow({
         </ThemedText>
       </View>
 
-      <Pressable
-        onPress={onPreview}
+      <AppButton
+        title={`▶ ${t('manage.preview')}`}
+        variant="soft"
+        size="sm"
         disabled={isRecording}
-        accessibilityRole="button"
-        style={[styles.btn, { opacity: isRecording ? 0.4 : 1 }]}>
-        <ThemedText style={styles.btnIcon}>▶</ThemedText>
-        <ThemedText type="small">{t('manage.preview')}</ThemedText>
-      </Pressable>
+        onPress={onPreview}
+      />
 
-      <Pressable
-        onPress={onToggleRecord}
-        disabled={recordDisabled}
-        accessibilityRole="button"
-        style={[
-          styles.btn,
-          styles.recordBtn,
-          {
-            backgroundColor: isRecording ? '#EF4444' : theme.backgroundSelected,
-            opacity: recordDisabled ? 0.4 : 1,
-          },
-        ]}>
-        <ThemedText style={[styles.btnIcon, isRecording && { color: '#fff' }]}>
-          {isRecording ? '■' : '●'}
-        </ThemedText>
-        <ThemedText type="small" style={isRecording ? { color: '#fff' } : undefined}>
-          {isRecording
-            ? t('manage.stop')
+      <AppButton
+        title={
+          isRecording
+            ? `■ ${t('manage.stop')}`
             : source.kind === 'recording'
-              ? t('manage.rerecord')
-              : t('manage.record')}
-        </ThemedText>
-      </Pressable>
+              ? `● ${t('manage.rerecord')}`
+              : `● ${t('manage.record')}`
+        }
+        variant={isRecording ? 'danger' : 'dangerSoft'}
+        size="sm"
+        disabled={recordDisabled}
+        onPress={onToggleRecord}
+      />
     </View>
   );
 }
@@ -88,26 +78,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
-    padding: Spacing.two,
-    borderRadius: Spacing.three,
+    padding: Spacing.two + 2,
+    borderRadius: Radius.md,
+    borderWidth: 1,
   },
   info: {
     flex: 1,
     gap: 2,
-  },
-  btn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.one,
-    paddingHorizontal: Spacing.two,
-    paddingVertical: Spacing.one + 2,
-    borderRadius: Spacing.two,
-  },
-  recordBtn: {
-    minWidth: 92,
-    justifyContent: 'center',
-  },
-  btnIcon: {
-    fontSize: 12,
   },
 });

@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import type { Category } from '@/store/types';
 import { useAppStore } from '@/store/useAppStore';
 import { EditorModal } from './editor-modal';
@@ -22,6 +23,7 @@ interface Props {
 
 export function CategoryEditor({ visible, category, onClose }: Props) {
   const { t } = useTranslation();
+  const theme = useTheme();
   const addCategory = useAppStore((s) => s.addCategory);
   const updateCategory = useAppStore((s) => s.updateCategory);
 
@@ -70,12 +72,9 @@ export function CategoryEditor({ visible, category, onClose }: Props) {
               onPress={() => setColor(c)}
               accessibilityRole="button"
               accessibilityState={{ selected: c === color }}
-              style={[
-                styles.swatch,
-                { backgroundColor: c },
-                c === color && styles.swatchSelected,
-              ]}
-            />
+              style={[styles.swatchCell, c === color && { borderColor: theme.primary }]}>
+              <View style={[styles.swatchFill, { backgroundColor: c }]} />
+            </Pressable>
           ))}
         </View>
       </View>
@@ -87,23 +86,24 @@ const styles = StyleSheet.create({
   paletteWrap: {
     gap: Spacing.two,
   },
+  // Even 4-column grid; the selected swatch gets a brand-color ring with an
+  // air gap (cell border + inner padding), which reads in both themes.
   palette: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: Spacing.two,
+    justifyContent: 'space-between',
+    rowGap: Spacing.two,
   },
-  swatch: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-  },
-  swatchSelected: {
+  swatchCell: {
+    width: '22%',
+    aspectRatio: 1,
+    borderRadius: 999,
     borderWidth: 3,
-    borderColor: '#ffffff',
-    shadowColor: '#000',
-    shadowOpacity: 0.3,
-    shadowRadius: 3,
-    shadowOffset: { width: 0, height: 1 },
-    elevation: 3,
+    borderColor: 'transparent',
+    padding: Spacing.one,
+  },
+  swatchFill: {
+    flex: 1,
+    borderRadius: 999,
   },
 });

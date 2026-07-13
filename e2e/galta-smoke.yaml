@@ -6,7 +6,7 @@ appId: com.galta.app
     visible: ".*All.*"
     timeout: 45000
 - takeScreenshot: /tmp/galta-01-speak-en
-- tapOn: "Manage"
+- tapOn: ".*Manage.*"
 - assertVisible: "Language"
 - takeScreenshot: /tmp/galta-02-manage-en
 - tapOn: "العربية"
@@ -19,7 +19,7 @@ appId: com.galta.app
     visible: ".*الكل.*"
     timeout: 60000
 - takeScreenshot: /tmp/galta-04-speak-ar
-- tapOn: "إدارة"
+- tapOn: ".*إدارة.*"
 - assertVisible: "اللغة"
 - takeScreenshot: /tmp/galta-05-manage-ar
 - tapOn: "English"

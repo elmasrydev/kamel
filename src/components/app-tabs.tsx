@@ -1,33 +1,67 @@
-import { NativeTabs } from 'expo-router/unstable-native-tabs';
+import { Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { useColorScheme } from 'react-native';
+import { Image, Platform, type ColorValue } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Colors } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
+import { useLanguageFont } from '@/hooks/use-language-font';
+import { useTheme } from '@/hooks/use-theme';
 
-const { Label, Icon } = NativeTabs.Trigger;
+const ICONS = {
+  index: require('@/assets/images/tabIcons/home.png'),
+  manage: require('@/assets/images/tabIcons/explore.png'),
+} as const;
 
+function TabIcon({ route, color }: { route: keyof typeof ICONS; color: ColorValue }) {
+  return (
+    <Image source={ICONS[route]} style={{ width: 26, height: 26, tintColor: color }} resizeMode="contain" />
+  );
+}
+
+/**
+ * mo-elbooklets-style tab bar: full-width surface, hairline top edge,
+ * tinted icons with always-visible labels in the active language's face.
+ */
 export default function AppTabs() {
   const { t } = useTranslation();
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
+  const theme = useTheme();
+  const font = useLanguageFont();
+  const insets = useSafeAreaInsets();
+
+  const tabBarHeight = 54 + Math.max(insets.bottom, Platform.OS === 'android' ? Spacing.two : 0);
 
   return (
-    <NativeTabs
-      backgroundColor={colors.background}
-      indicatorColor={colors.backgroundElement}
-      tintColor={colors.text}>
-      {/* renderingMode="template" is required: with tintColor set, expo-router
-          otherwise parses the selected icon as 'template' and the normal one as
-          'image', and RNScreens throws "icon and selectedIcon must be same type". */}
-      <NativeTabs.Trigger name="index">
-        <Label>{t('tabs.speak')}</Label>
-        <Icon src={require('@/assets/images/tabIcons/home.png')} renderingMode="template" />
-      </NativeTabs.Trigger>
-
-      <NativeTabs.Trigger name="manage">
-        <Label>{t('tabs.manage')}</Label>
-        <Icon src={require('@/assets/images/tabIcons/explore.png')} renderingMode="template" />
-      </NativeTabs.Trigger>
-    </NativeTabs>
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: theme.primary,
+        tabBarInactiveTintColor: theme.textSecondary,
+        tabBarStyle: {
+          backgroundColor: theme.surface,
+          borderTopWidth: 1,
+          borderTopColor: theme.border,
+          height: tabBarHeight,
+          paddingTop: Spacing.two,
+        },
+        tabBarLabelStyle: {
+          fontFamily: font('semibold'),
+          fontSize: 12,
+        },
+      }}>
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: t('tabs.speak'),
+          tabBarIcon: ({ color }) => <TabIcon route="index" color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="manage"
+        options={{
+          title: t('tabs.manage'),
+          tabBarIcon: ({ color }) => <TabIcon route="manage" color={color} />,
+        }}
+      />
+    </Tabs>
   );
 }

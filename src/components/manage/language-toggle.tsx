@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Radius, Shadows, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import i18n, { applyLanguage } from '@/i18n';
 import { reloadApp } from '@/lib/reload';
@@ -52,9 +52,11 @@ export function LanguageToggle() {
               accessibilityState={{ selected: active }}
               style={[
                 styles.segment,
-                active && { backgroundColor: theme.background },
+                active && [{ backgroundColor: theme.surface }, Shadows.card],
               ]}>
-              <ThemedText type="smallBold" themeColor={active ? 'text' : 'textSecondary'}>
+              <ThemedText
+                type="smallBold"
+                style={{ color: active ? theme.primary : theme.textSecondary }}>
                 {t(opt.labelKey)}
               </ThemedText>
             </Pressable>
@@ -71,13 +73,14 @@ const styles = StyleSheet.create({
   },
   group: {
     flexDirection: 'row',
-    borderRadius: Spacing.three,
-    padding: Spacing.half,
+    borderRadius: Radius.full,
+    padding: Spacing.half + 1,
   },
   segment: {
     flex: 1,
     alignItems: 'center',
-    paddingVertical: Spacing.two,
-    borderRadius: Spacing.two + 2,
+    justifyContent: 'center',
+    height: 40,
+    borderRadius: Radius.full,
   },
 });

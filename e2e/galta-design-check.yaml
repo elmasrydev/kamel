@@ -1,0 +1,34 @@
+appId: com.galta.app
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: ".*All.*"
+    timeout: 60000
+- takeScreenshot: /tmp/design-01-speak-en
+- tapOn: ".*Manage.*"
+- assertVisible: "Language"
+- takeScreenshot: /tmp/design-02-manage-en
+- tapOn: "Edit category"
+- extendedWaitUntil:
+    visible: "Save"
+    timeout: 10000
+- takeScreenshot: /tmp/design-03-editor-en
+- tapOn: "Cancel"
+- tapOn: "العربية"
+- extendedWaitUntil:
+    visible: "أعد التشغيل الآن"
+    timeout: 10000
+- tapOn: "أعد التشغيل الآن"
+- extendedWaitUntil:
+    visible: ".*الكل.*"
+    timeout: 60000
+- takeScreenshot: /tmp/design-04-speak-ar
+- tapOn: ".*إدارة.*"
+- assertVisible: "اللغة"
+- takeScreenshot: /tmp/design-05-manage-ar
+- tapOn: "تعديل الفئة"
+- extendedWaitUntil:
+    visible: "حفظ"
+    timeout: 10000
+- takeScreenshot: /tmp/design-06-editor-ar

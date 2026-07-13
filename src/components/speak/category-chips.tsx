@@ -1,7 +1,7 @@
 import { ScrollView, StyleSheet, Pressable } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { Category, Lang } from '@/store/types';
 
@@ -25,7 +25,7 @@ export function CategoryChips({ categories, selectedId, onSelect, language, allL
         label={allLabel}
         icon="⭐"
         active={selectedId === null}
-        accent={theme.text}
+        accent={theme.primary}
         onPress={() => onSelect(null)}
       />
       {categories.map((cat) => (
@@ -63,7 +63,9 @@ function Chip({
       accessibilityState={{ selected: active }}
       style={[
         styles.chip,
-        { backgroundColor: active ? accent : theme.backgroundElement },
+        active
+          ? { backgroundColor: accent, borderColor: 'transparent' }
+          : { backgroundColor: theme.surface, borderColor: theme.border },
       ]}>
       <ThemedText style={styles.chipIcon}>{icon}</ThemedText>
       <ThemedText
@@ -87,9 +89,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.one,
+    height: 40,
     paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-    borderRadius: 999,
+    borderRadius: Radius.full,
+    borderWidth: 1,
   },
   chipIcon: {
     fontSize: 18,
