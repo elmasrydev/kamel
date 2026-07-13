@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from 'react-native';
 
+import { AppButton } from '@/components/ui/app-button';
 import { playUri, previewTts, speakAction } from '@/audio/playback';
 import { deleteRecording, useVoiceRecorder } from '@/audio/recording';
 import { LANGS, type Action, type AudioSource, type Lang } from '@/store/types';
@@ -30,6 +31,7 @@ export function ActionEditor({ visible, categoryId, action, onClose }: Props) {
   const addAction = useAppStore((s) => s.addAction);
   const updateAction = useAppStore((s) => s.updateAction);
   const setActionAudio = useAppStore((s) => s.setActionAudio);
+  const resetAction = useAppStore((s) => s.resetAction);
   const recorder = useVoiceRecorder();
 
   // State initializes from the edited action; the parent remounts this editor
@@ -128,6 +130,31 @@ export function ActionEditor({ visible, categoryId, action, onClose }: Props) {
     onClose();
   };
 
+  const onReset = () => {
+    if (!action) return;
+    Alert.alert(t('manage.resetDefault'), t('manage.resetConfirm'), [
+      { text: t('manage.cancel'), style: 'cancel' },
+      {
+        text: t('manage.resetDefault'),
+        style: 'destructive',
+        onPress: () => {
+          // Free this session's takes plus any previously saved recordings —
+          // the action goes back to its bundled preset voice.
+          pendingUris.forEach(deleteRecording);
+          setPendingUris([]);
+          LANGS.forEach((lang) => {
+            const src = action.audio[lang];
+            if (src.kind === 'recording' && !pendingUris.includes(src.uri)) {
+              deleteRecording(src.uri);
+            }
+          });
+          resetAction(action.id);
+          onClose();
+        },
+      },
+    ]);
+  };
+
   return (
     <EditorModal
       visible={visible}
@@ -150,6 +177,15 @@ export function ActionEditor({ visible, categoryId, action, onClose }: Props) {
           onToggleRecord={() => toggleRecord(lang)}
         />
       ))}
+
+      {action?.isPreset && (
+        <AppButton
+          title={t('manage.resetDefault')}
+          variant="outline"
+          fullWidth
+          onPress={onReset}
+        />
+      )}
     </EditorModal>
   );
 }

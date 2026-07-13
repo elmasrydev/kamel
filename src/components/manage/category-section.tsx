@@ -1,9 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, StyleSheet, Switch, View } from 'react-native';
 
+import { CategoryIcon } from '@/components/category-icon';
 import { ThemedText } from '@/components/themed-text';
 import { AppButton } from '@/components/ui/app-button';
 import { Radius, Shadows, Spacing } from '@/constants/theme';
+import { useRTL } from '@/hooks/use-rtl';
 import { useTheme } from '@/hooks/use-theme';
 import type { Action, Category, Lang } from '@/store/types';
 import { useAppStore } from '@/store/useAppStore';
@@ -27,6 +29,10 @@ export function CategorySection({
 }: Props) {
   const { t } = useTranslation();
   const theme = useTheme();
+  const { isRTL } = useRTL();
+  // Explicit horizontal alignment: Arabic labels hug the start (right) edge
+  // even when a row mixes scripts or native RTL isn't synced yet (dev mode).
+  const textAlign = isRTL ? ('right' as const) : ('left' as const);
   const toggleCategoryActive = useAppStore((s) => s.toggleCategoryActive);
   const toggleActionActive = useAppStore((s) => s.toggleActionActive);
   const deleteCategory = useAppStore((s) => s.deleteCategory);
@@ -50,10 +56,10 @@ export function CategorySection({
     <View style={[styles.card, Shadows.card, { backgroundColor: theme.surface }]}>
       <View style={styles.header}>
         <View style={[styles.iconBadge, { backgroundColor: category.color }]}>
-          <ThemedText style={styles.icon}>{category.icon}</ThemedText>
+          <CategoryIcon icon={category.icon} size={22} color="#FFFFFF" />
         </View>
         <View style={styles.headerText}>
-          <ThemedText type="smallBold" numberOfLines={1}>
+          <ThemedText type="smallBold" numberOfLines={1} style={{ textAlign }}>
             {category.name[language]}
           </ThemedText>
           {category.isPreset && (
@@ -80,7 +86,9 @@ export function CategorySection({
         {actions.map((action) => (
           <View key={action.id} style={[styles.actionRow, { borderTopColor: theme.border }]}>
             <Pressable style={styles.actionLabel} onPress={() => onEditAction(action)}>
-              <ThemedText numberOfLines={1}>{action.label[language]}</ThemedText>
+              <ThemedText numberOfLines={1} style={{ textAlign }}>
+                {action.label[language]}
+              </ThemedText>
             </Pressable>
             {!action.isPreset && (
               <Pressable onPress={() => confirmDeleteAction(action)} hitSlop={8}>
@@ -167,6 +175,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.two,
+    minHeight: 60,
     paddingVertical: Spacing.two,
     borderTopWidth: StyleSheet.hairlineWidth,
   },

@@ -1,18 +1,31 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
+import { CategoryIcon } from '@/components/category-icon';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { AppButton } from '@/components/ui/app-button';
+import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import type { Category } from '@/store/types';
 import { useAppStore } from '@/store/useAppStore';
 import { EditorModal } from './editor-modal';
 import { Field } from './field';
 
+// 12 swatches, hues spaced ~30° apart at weights that keep white button
+// text readable — every neighbor pair reads clearly different.
 const PALETTE = [
-  '#F59E0B', '#10B981', '#6366F1', '#0EA5E9',
-  '#EF4444', '#8B5CF6', '#EC4899', '#14B8A6',
+  '#DC2626', '#EA580C', '#D97706', '#65A30D',
+  '#16A34A', '#0D9488', '#0891B2', '#2563EB',
+  '#4F46E5', '#7C3AED', '#DB2777', '#475569',
+];
+
+/** Curated picks: emoji for expressiveness, ion: glyphs for a crisp tinted look. */
+const ICON_CHOICES = [
+  '🍽️', '🥤', '🛏️', '📺', '🚿', '💊',
+  '🤕', '😊', '👥', '🧍', '📖', '🎵',
+  'ion:restaurant', 'ion:water', 'ion:bed', 'ion:tv', 'ion:medkit', 'ion:heart',
+  'ion:people', 'ion:happy', 'ion:book', 'ion:musical-notes', 'ion:sunny', 'ion:call',
 ];
 
 interface Props {
@@ -26,6 +39,7 @@ export function CategoryEditor({ visible, category, onClose }: Props) {
   const theme = useTheme();
   const addCategory = useAppStore((s) => s.addCategory);
   const updateCategory = useAppStore((s) => s.updateCategory);
+  const resetCategory = useAppStore((s) => s.resetCategory);
 
   // State initializes from the edited category; the parent remounts this
   // editor (via key) every time it opens, so no reset effect is needed.
@@ -50,6 +64,21 @@ export function CategoryEditor({ visible, category, onClose }: Props) {
     onClose();
   };
 
+  const onReset = () => {
+    if (!category) return;
+    Alert.alert(t('manage.resetDefault'), t('manage.resetConfirm'), [
+      { text: t('manage.cancel'), style: 'cancel' },
+      {
+        text: t('manage.resetDefault'),
+        style: 'destructive',
+        onPress: () => {
+          resetCategory(category.id);
+          onClose();
+        },
+      },
+    ]);
+  };
+
   return (
     <EditorModal
       visible={visible}
@@ -57,11 +86,48 @@ export function CategoryEditor({ visible, category, onClose }: Props) {
       saveDisabled={!canSave}
       onCancel={onClose}
       onSave={onSave}>
-      <Field label={t('manage.icon')} value={icon} onChangeText={setIcon} maxLength={4} />
+      {/* Avatar-style preview: the category exactly as it will appear. */}
+      <View style={styles.previewWrap}>
+        <View style={[styles.preview, { backgroundColor: color }]}>
+          <CategoryIcon icon={icon} size={44} color="#FFFFFF" />
+        </View>
+      </View>
+
+      <View style={styles.section}>
+        <ThemedText type="smallBold" themeColor="textSecondary">
+          {t('manage.icon')}
+        </ThemedText>
+        <View style={styles.grid}>
+          {ICON_CHOICES.map((choice) => {
+            const selected = choice === icon;
+            return (
+              <Pressable
+                key={choice}
+                onPress={() => setIcon(choice)}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
+                style={[
+                  styles.iconCell,
+                  { backgroundColor: theme.surface, borderColor: theme.border },
+                  selected && { borderColor: theme.primary, backgroundColor: theme.primarySoft },
+                ]}>
+                <CategoryIcon icon={choice} size={22} color={selected ? theme.primary : theme.textSecondary} />
+              </Pressable>
+            );
+          })}
+        </View>
+        <Field
+          label={t('manage.customEmoji')}
+          value={icon.startsWith('ion:') ? '' : icon}
+          onChangeText={setIcon}
+          maxLength={4}
+        />
+      </View>
+
       <Field label={t('manage.nameEn')} script="en" value={nameEn} onChangeText={setNameEn} />
       <Field label={t('manage.nameAr')} script="ar" value={nameAr} onChangeText={setNameAr} />
 
-      <View style={styles.paletteWrap}>
+      <View style={styles.section}>
         <ThemedText type="smallBold" themeColor="textSecondary">
           {t('manage.color')}
         </ThemedText>
@@ -78,16 +144,50 @@ export function CategoryEditor({ visible, category, onClose }: Props) {
           ))}
         </View>
       </View>
+
+      {category?.isPreset && (
+        <AppButton
+          title={t('manage.resetDefault')}
+          variant="outline"
+          fullWidth
+          onPress={onReset}
+        />
+      )}
     </EditorModal>
   );
 }
 
 const styles = StyleSheet.create({
-  paletteWrap: {
+  previewWrap: {
+    alignItems: 'center',
+  },
+  preview: {
+    width: 96,
+    height: 96,
+    borderRadius: Radius.xl,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  section: {
     gap: Spacing.two,
   },
-  // Even 4-column grid; the selected swatch gets a brand-color ring with an
-  // air gap (cell border + inner padding), which reads in both themes.
+  // 6-column icon grid; cells share the input look (surface + hairline).
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: Spacing.two,
+  },
+  iconCell: {
+    width: '15%',
+    aspectRatio: 1,
+    borderRadius: Radius.sm,
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  // Even grid; the selected swatch gets a brand-color ring with an air gap
+  // (cell border + inner padding), which reads in both themes.
   palette: {
     flexDirection: 'row',
     flexWrap: 'wrap',

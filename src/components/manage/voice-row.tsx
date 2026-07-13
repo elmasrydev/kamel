@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
@@ -28,6 +29,10 @@ function sourceLabelKey(source: AudioSource) {
   }
 }
 
+/**
+ * Voice cell: language + current-source badge on top, then two full-width
+ * labeled controls — Play, and Record/Stop with unmistakable states.
+ */
 export function VoiceRow({
   langLabel,
   source,
@@ -40,50 +45,87 @@ export function VoiceRow({
   const theme = useTheme();
 
   return (
-    <View style={[styles.row, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-      <View style={styles.info}>
+    <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+      <View style={styles.header}>
         <ThemedText type="smallBold">{langLabel}</ThemedText>
-        <ThemedText type="small" themeColor="textSecondary">
-          {isRecording ? t('manage.recording') : t(sourceLabelKey(source))}
-        </ThemedText>
+        <View
+          style={[
+            styles.badge,
+            { backgroundColor: isRecording ? theme.dangerSoft : theme.backgroundElement },
+          ]}>
+          {isRecording && <View style={[styles.recDot, { backgroundColor: theme.danger }]} />}
+          <ThemedText
+            type="small"
+            style={{ color: isRecording ? theme.danger : theme.textSecondary }}>
+            {isRecording ? t('manage.recording') : t(sourceLabelKey(source))}
+          </ThemedText>
+        </View>
       </View>
 
-      <AppButton
-        title={`▶ ${t('manage.preview')}`}
-        variant="soft"
-        size="sm"
-        disabled={isRecording}
-        onPress={onPreview}
-      />
-
-      <AppButton
-        title={
-          isRecording
-            ? `■ ${t('manage.stop')}`
-            : source.kind === 'recording'
-              ? `● ${t('manage.rerecord')}`
-              : `● ${t('manage.record')}`
-        }
-        variant={isRecording ? 'danger' : 'dangerSoft'}
-        size="sm"
-        disabled={recordDisabled}
-        onPress={onToggleRecord}
-      />
+      <View style={styles.controls}>
+        <AppButton
+          title={t('manage.preview')}
+          variant="soft"
+          disabled={isRecording}
+          onPress={onPreview}
+          icon={<Ionicons name="play" size={18} color={theme.primary} />}
+          style={styles.controlBtn}
+        />
+        <AppButton
+          title={
+            isRecording
+              ? t('manage.stop')
+              : source.kind === 'recording'
+                ? t('manage.rerecord')
+                : t('manage.record')
+          }
+          variant={isRecording ? 'danger' : 'dangerSoft'}
+          disabled={recordDisabled}
+          onPress={onToggleRecord}
+          icon={
+            <Ionicons
+              name={isRecording ? 'stop' : 'mic'}
+              size={18}
+              color={isRecording ? theme.textOnPrimary : theme.danger}
+            />
+          }
+          style={styles.controlBtn}
+        />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-    padding: Spacing.two + 2,
+  card: {
+    padding: Spacing.three,
     borderRadius: Radius.md,
     borderWidth: 1,
+    gap: Spacing.three,
   },
-  info: {
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  badge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.one + 2,
+    paddingHorizontal: Spacing.two + 2,
+    height: 28,
+    borderRadius: Radius.full,
+  },
+  recDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+  controls: {
+    flexDirection: 'row',
+    gap: Spacing.two,
+  },
+  controlBtn: {
     flex: 1,
-    gap: 2,
   },
 });

@@ -1,5 +1,6 @@
 import { ScrollView, StyleSheet, Pressable } from 'react-native';
 
+import { CategoryIcon } from '@/components/category-icon';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -67,7 +68,7 @@ function Chip({
           ? { backgroundColor: accent, borderColor: 'transparent' }
           : { backgroundColor: theme.surface, borderColor: theme.border },
       ]}>
-      <ThemedText style={styles.chipIcon}>{icon}</ThemedText>
+      <CategoryIcon icon={icon} size={17} color={active ? '#ffffff' : theme.textSecondary} />
       <ThemedText
         type="smallBold"
         style={{ color: active ? '#ffffff' : theme.text }}

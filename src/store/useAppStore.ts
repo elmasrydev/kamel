@@ -31,6 +31,11 @@ interface AppState {
   updateAction: (id: string, patch: Partial<Pick<Action, 'label' | 'categoryId'>>) => void;
   deleteAction: (id: string) => void;
   setActionAudio: (id: string, lang: Lang, source: AudioSource) => void;
+
+  /** Restore a preset category's original name/icon/color from the seed. */
+  resetCategory: (id: string) => void;
+  /** Restore a preset action's original label and bundled voice from the seed. */
+  resetAction: (id: string) => void;
 }
 
 function nextOrder(items: { order: number }[]): number {
@@ -143,6 +148,28 @@ export const useAppStore = create<AppState>()(
             a.id === id ? { ...a, audio: { ...a.audio, [lang]: source } } : a,
           ),
         })),
+
+      resetCategory: (id) =>
+        set((s) => {
+          const seed = buildSeedData().categories.find((c) => c.id === id);
+          if (!seed) return s;
+          return {
+            categories: s.categories.map((c) =>
+              c.id === id ? { ...c, name: seed.name, icon: seed.icon, color: seed.color } : c,
+            ),
+          };
+        }),
+
+      resetAction: (id) =>
+        set((s) => {
+          const seed = buildSeedData().actions.find((a) => a.id === id);
+          if (!seed) return s;
+          return {
+            actions: s.actions.map((a) =>
+              a.id === id ? { ...a, label: seed.label, audio: seed.audio } : a,
+            ),
+          };
+        }),
     }),
     {
       name: 'galta-store-v1',
