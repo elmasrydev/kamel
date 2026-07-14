@@ -1,6 +1,6 @@
 import { Tabs } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Image, Platform, type ColorValue } from 'react-native';
+import { Image, type ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Spacing } from '@/constants/theme';
@@ -28,7 +28,10 @@ export default function AppTabs() {
   const font = useLanguageFont();
   const insets = useSafeAreaInsets();
 
-  const tabBarHeight = 54 + Math.max(insets.bottom, Platform.OS === 'android' ? Spacing.two : 0);
+  // Reserve real space below the labels: devices with button navigation
+  // report a zero bottom inset, which otherwise clips the label baseline.
+  const bottomPad = Math.max(insets.bottom, Spacing.two + 2);
+  const tabBarHeight = 56 + bottomPad;
 
   return (
     <Tabs
@@ -41,7 +44,8 @@ export default function AppTabs() {
           borderTopWidth: 1,
           borderTopColor: theme.border,
           height: tabBarHeight,
-          paddingTop: Spacing.two,
+          paddingTop: Spacing.one + 2,
+          paddingBottom: bottomPad,
         },
         tabBarLabelStyle: {
           fontFamily: font('semibold'),
