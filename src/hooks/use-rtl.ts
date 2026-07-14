@@ -31,8 +31,10 @@ export const useRTL = () => {
     alignStart: (isMismatch ? 'flex-end' : 'flex-start') as FlexStyle['alignItems'],
     alignEnd: (isMismatch ? 'flex-start' : 'flex-end') as FlexStyle['alignItems'],
 
-    // TEXT ALIGNMENT
-    textAlign: 'left' as 'left' | 'right' | 'center',
+    // TEXT ALIGNMENT — logical start. When native RTL is synced, RN swaps
+    // 'left' to physical right automatically; when mismatched (dev before a
+    // restart) fall back to the physical side.
+    textAlign: (isMismatch ? getPhysical('right', 'left') : 'left') as 'left' | 'right',
 
     // MARGINS/PADDING
     marginStart: (val: number) =>

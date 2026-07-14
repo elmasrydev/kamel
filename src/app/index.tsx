@@ -106,6 +106,8 @@ const styles = StyleSheet.create({
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    // Rows pack from the top even when only a few buttons are visible.
+    alignContent: 'flex-start',
     gap: Spacing.three,
     padding: Spacing.three,
     paddingBottom: BottomTabInset + Spacing.four,

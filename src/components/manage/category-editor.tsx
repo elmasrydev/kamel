@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { CategoryIcon } from '@/components/category-icon';
 import { ThemedText } from '@/components/themed-text';
@@ -24,9 +24,29 @@ const PALETTE = [
 const ICON_CHOICES = [
   '🍽️', '🥤', '🛏️', '📺', '🚿', '💊',
   '🤕', '😊', '👥', '🧍', '📖', '🎵',
+  '🚽', '🧼', '🛁', '🌡️', '☕', '🧃',
+  '📱', '🎮', '🙏', '✋', '😴', '🍞',
   'ion:restaurant', 'ion:water', 'ion:bed', 'ion:tv', 'ion:medkit', 'ion:heart',
   'ion:people', 'ion:happy', 'ion:book', 'ion:musical-notes', 'ion:sunny', 'ion:call',
+  'ion:moon', 'ion:walk', 'ion:home', 'ion:chatbubbles', 'ion:alarm', 'ion:game-controller',
 ];
+
+/**
+ * Keep only emoji from typed input (last complete emoji sequence wins).
+ * Letters/digits/punctuation produce no match, so the field ignores them.
+ */
+function extractEmoji(text: string): string {
+  try {
+    // ‍ = zero-width joiner, ️ = emoji variation selector.
+    const emojiRe =
+      /\p{Extended_Pictographic}(?:[‍️]|\p{Extended_Pictographic}|\p{Emoji_Modifier})*/gu;
+    const matches = text.match(emojiRe);
+    return matches ? matches[matches.length - 1] : '';
+  } catch {
+    // Engine without property-escape support: accept nothing rather than text.
+    return '';
+  }
+}
 
 interface Props {
   visible: boolean;
@@ -116,12 +136,25 @@ export function CategoryEditor({ visible, category, onClose }: Props) {
             );
           })}
         </View>
-        <Field
-          label={t('manage.customEmoji')}
-          value={icon.startsWith('ion:') ? '' : icon}
-          onChangeText={setIcon}
-          maxLength={4}
-        />
+        <View style={styles.customRow}>
+          <ThemedText type="smallBold" themeColor="textSecondary">
+            {t('manage.customEmoji')}
+          </ThemedText>
+          <TextInput
+            value={icon.startsWith('ion:') ? '' : icon}
+            onChangeText={(text) => {
+              const emoji = extractEmoji(text);
+              if (emoji) setIcon(emoji);
+            }}
+            maxLength={12}
+            caretHidden
+            autoCorrect={false}
+            style={[
+              styles.emojiSquare,
+              { backgroundColor: theme.surface, borderColor: theme.border },
+            ]}
+          />
+        </View>
       </View>
 
       <Field label={t('manage.nameEn')} script="en" value={nameEn} onChangeText={setNameEn} />
@@ -185,6 +218,23 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  customRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: Spacing.two,
+  },
+  // Square emoji-only cell: same look as a grid cell, typing is filtered to
+  // emoji (letters are ignored) and the caret is hidden.
+  emojiSquare: {
+    width: 64,
+    height: 64,
+    borderRadius: Radius.sm,
+    borderWidth: 1.5,
+    textAlign: 'center',
+    fontSize: 30,
+    padding: 0,
   },
   // Even grid; the selected swatch gets a brand-color ring with an air gap
   // (cell border + inner padding), which reads in both themes.

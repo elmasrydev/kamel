@@ -3,6 +3,7 @@ import { Platform, StyleSheet, Text, type TextProps } from 'react-native';
 import type { FontWeight } from '@/constants/fonts';
 import { Fonts, ThemeColor } from '@/constants/theme';
 import { useLanguageFont } from '@/hooks/use-language-font';
+import { useRTL } from '@/hooks/use-rtl';
 import { useTheme } from '@/hooks/use-theme';
 
 type TextType =
@@ -34,11 +35,14 @@ const WEIGHT_BUCKET: Record<TextType, FontWeight> = {
 export function ThemedText({ style, type = 'default', themeColor, ...rest }: ThemedTextProps) {
   const theme = useTheme();
   const font = useLanguageFont();
+  const { textAlign } = useRTL();
 
   return (
     <Text
       style={[
-        { color: theme[themeColor ?? 'text'] },
+        // Default to logical start alignment: stretched Text otherwise renders
+        // physical-left even for Arabic in RTL. Callers override via `style`.
+        { color: theme[themeColor ?? 'text'], textAlign },
         type === 'default' && styles.default,
         type === 'title' && styles.title,
         type === 'small' && styles.small,

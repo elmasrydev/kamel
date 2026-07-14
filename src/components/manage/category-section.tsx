@@ -29,10 +29,9 @@ export function CategorySection({
 }: Props) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const { isRTL } = useRTL();
-  // Explicit horizontal alignment: Arabic labels hug the start (right) edge
-  // even when a row mixes scripts or native RTL isn't synced yet (dev mode).
-  const textAlign = isRTL ? ('right' as const) : ('left' as const);
+  // Logical start alignment from the hook (RN swaps 'left' to physical right
+  // when native RTL is active; the hook handles the dev-mode mismatch).
+  const { textAlign } = useRTL();
   const toggleCategoryActive = useAppStore((s) => s.toggleCategoryActive);
   const toggleActionActive = useAppStore((s) => s.toggleActionActive);
   const deleteCategory = useAppStore((s) => s.deleteCategory);

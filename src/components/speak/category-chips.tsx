@@ -21,6 +21,10 @@ export function CategoryChips({ categories, selectedId, onSelect, language, allL
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
+      // flexGrow: 0 pins the bar to its content height — otherwise the
+      // horizontal ScrollView expands into leftover vertical space and the
+      // chips appear to float mid-bar when the grid below is short.
+      style={styles.bar}
       contentContainerStyle={styles.row}>
       <Chip
         label={allLabel}
@@ -80,18 +84,22 @@ function Chip({
 }
 
 const styles = StyleSheet.create({
+  bar: {
+    flexGrow: 0,
+  },
   row: {
     gap: Spacing.two,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
     alignItems: 'center',
   },
+  // 48pt chips: comfortable touch target for motor-impaired users.
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.one,
-    height: 40,
-    paddingHorizontal: Spacing.three,
+    gap: Spacing.one + 2,
+    height: 48,
+    paddingHorizontal: Spacing.three + 2,
     borderRadius: Radius.full,
     borderWidth: 1,
   },
