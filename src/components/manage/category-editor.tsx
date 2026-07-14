@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { Ionicons } from '@expo/vector-icons';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
@@ -28,7 +29,7 @@ const ICON_CHOICES = [
   '📱', '🎮', '🙏', '✋', '😴', '🍞',
   'ion:restaurant', 'ion:water', 'ion:bed', 'ion:tv', 'ion:medkit', 'ion:heart',
   'ion:people', 'ion:happy', 'ion:book', 'ion:musical-notes', 'ion:sunny', 'ion:call',
-  'ion:moon', 'ion:walk', 'ion:home', 'ion:chatbubbles', 'ion:alarm', 'ion:game-controller',
+  'ion:moon', 'ion:walk', 'ion:home', 'ion:chatbubbles', 'ion:game-controller',
 ];
 
 /**
@@ -67,6 +68,10 @@ export function CategoryEditor({ visible, category, onClose }: Props) {
   const [nameAr, setNameAr] = useState(category?.name.ar ?? '');
   const [icon, setIcon] = useState(category?.icon ?? '⭐');
   const [color, setColor] = useState(category?.color ?? PALETTE[0]);
+  const emojiInputRef = useRef<TextInput>(null);
+
+  // An emoji picked via the keyboard rather than the curated grid.
+  const isCustomEmoji = !icon.startsWith('ion:') && !ICON_CHOICES.includes(icon);
 
   const canSave = nameEn.trim().length > 0 && nameAr.trim().length > 0 && icon.trim().length > 0;
 
@@ -135,26 +140,42 @@ export function CategoryEditor({ visible, category, onClose }: Props) {
               </Pressable>
             );
           })}
-        </View>
-        <View style={styles.customRow}>
-          <ThemedText type="smallBold" themeColor="textSecondary">
-            {t('manage.customEmoji')}
-          </ThemedText>
-          <TextInput
-            value={icon.startsWith('ion:') ? '' : icon}
-            onChangeText={(text) => {
-              const emoji = extractEmoji(text);
-              if (emoji) setIcon(emoji);
-            }}
-            maxLength={12}
-            caretHidden
-            autoCorrect={false}
+
+          {/* "＋" tile: opens the keyboard via the hidden input below; picking
+              any emoji applies it instantly and dismisses the keyboard. */}
+          <Pressable
+            onPress={() => emojiInputRef.current?.focus()}
+            accessibilityRole="button"
+            accessibilityLabel={t('manage.customEmoji')}
+            accessibilityState={{ selected: isCustomEmoji }}
             style={[
-              styles.emojiSquare,
-              { backgroundColor: theme.surface, borderColor: theme.border },
-            ]}
-          />
+              styles.iconCell,
+              styles.customCell,
+              { borderColor: isCustomEmoji ? theme.primary : theme.textSecondary },
+              isCustomEmoji && { backgroundColor: theme.primarySoft },
+            ]}>
+            {isCustomEmoji ? (
+              <CategoryIcon icon={icon} size={22} />
+            ) : (
+              <Ionicons name="add" size={24} color={theme.textSecondary} />
+            )}
+          </Pressable>
         </View>
+
+        <TextInput
+          ref={emojiInputRef}
+          value=""
+          onChangeText={(text) => {
+            const emoji = extractEmoji(text);
+            if (emoji) {
+              setIcon(emoji);
+              emojiInputRef.current?.blur();
+            }
+          }}
+          autoCorrect={false}
+          caretHidden
+          style={styles.hiddenInput}
+        />
       </View>
 
       <Field label={t('manage.nameEn')} script="en" value={nameEn} onChangeText={setNameEn} />
@@ -219,22 +240,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  customRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: Spacing.two,
+  customCell: {
+    borderStyle: 'dashed',
+    backgroundColor: 'transparent',
   },
-  // Square emoji-only cell: same look as a grid cell, typing is filtered to
-  // emoji (letters are ignored) and the caret is hidden.
-  emojiSquare: {
-    width: 64,
-    height: 64,
-    borderRadius: Radius.sm,
-    borderWidth: 1.5,
-    textAlign: 'center',
-    fontSize: 30,
-    padding: 0,
+  // Focus target for the emoji keyboard — never visible.
+  hiddenInput: {
+    position: 'absolute',
+    width: 1,
+    height: 1,
+    opacity: 0,
   },
   // Even grid; the selected swatch gets a brand-color ring with an air gap
   // (cell border + inner padding), which reads in both themes.

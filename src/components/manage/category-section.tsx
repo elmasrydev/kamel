@@ -75,9 +75,21 @@ export function CategorySection({
       </View>
 
       <View style={styles.tools}>
-        <TextButton label={t('manage.editCategory')} onPress={() => onEditCategory(category)} />
+        <AppButton
+          title={t('manage.editCategory')}
+          variant="soft"
+          size="sm"
+          style={styles.toolBtn}
+          onPress={() => onEditCategory(category)}
+        />
         {!category.isPreset && (
-          <TextButton label={t('manage.delete')} destructive onPress={confirmDeleteCategory} />
+          <AppButton
+            title={t('manage.delete')}
+            variant="dangerSoft"
+            size="sm"
+            style={styles.toolBtn}
+            onPress={confirmDeleteCategory}
+          />
         )}
       </View>
 
@@ -117,27 +129,6 @@ export function CategorySection({
   );
 }
 
-function TextButton({
-  label,
-  onPress,
-  destructive,
-}: {
-  label: string;
-  onPress: () => void;
-  destructive?: boolean;
-}) {
-  const theme = useTheme();
-  return (
-    <Pressable onPress={onPress} hitSlop={8}>
-      <ThemedText
-        type="smallBold"
-        style={{ color: destructive ? theme.danger : theme.primary }}>
-        {label}
-      </ThemedText>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   card: {
     borderRadius: Radius.lg,
@@ -164,8 +155,11 @@ const styles = StyleSheet.create({
   },
   tools: {
     flexDirection: 'row',
-    gap: Spacing.four,
-    paddingLeft: Spacing.half,
+    gap: Spacing.two,
+    marginTop: Spacing.one,
+  },
+  toolBtn: {
+    flex: 1,
   },
   actions: {
     marginTop: Spacing.one,
