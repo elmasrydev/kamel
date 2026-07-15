@@ -1,9 +1,8 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { CategoryIcon } from '@/components/category-icon';
+import { AppIcon, Icon } from '@/components/app-icon';
 import { ThemedText } from '@/components/themed-text';
 import { AppButton } from '@/components/ui/app-button';
 import { Radius, Spacing } from '@/constants/theme';
@@ -22,15 +21,20 @@ const PALETTE = [
   '#4F46E5', '#7C3AED', '#DB2777', '#475569',
 ];
 
-/** Curated picks: emoji for expressiveness, ion: glyphs for a crisp tinted look. */
+/**
+ * Curated Material icons — the design's vocabulary, and they tint to the
+ * category colour. Anything not here is reachable via the "＋" tile, which
+ * accepts any emoji from the keyboard.
+ */
 const ICON_CHOICES = [
-  '🍽️', '🥤', '🛏️', '📺', '🚿', '💊',
-  '🤕', '😊', '👥', '🧍', '📖', '🎵',
-  '🚽', '🧼', '🛁', '🌡️', '☕', '🧃',
-  '📱', '🎮', '🙏', '✋', '😴', '🍞',
-  'ion:restaurant', 'ion:water', 'ion:bed', 'ion:tv', 'ion:medkit', 'ion:heart',
-  'ion:people', 'ion:happy', 'ion:book', 'ion:musical-notes', 'ion:sunny', 'ion:call',
-  'ion:moon', 'ion:walk', 'ion:home', 'ion:chatbubbles', 'ion:game-controller',
+  'ms:restaurant', 'ms:water-drop', 'ms:local-cafe', 'ms:no-meals', 'ms:cake', 'ms:local-drink',
+  'ms:bed', 'ms:chair', 'ms:airline-seat-flat', 'ms:accessible', 'ms:directions-walk', 'ms:elevator',
+  'ms:healing', 'ms:medication', 'ms:thermostat', 'ms:monitor-heart', 'ms:vaccines', 'ms:emergency',
+  'ms:mood', 'ms:mood-bad', 'ms:sentiment-satisfied', 'ms:bedtime', 'ms:thumb-up', 'ms:thumb-down',
+  'ms:soap', 'ms:shower', 'ms:wc', 'ms:wash', 'ms:dry-cleaning', 'ms:cleaning-services',
+  'ms:tv', 'ms:tv-off', 'ms:music-note', 'ms:menu-book', 'ms:sports-esports', 'ms:phone-iphone',
+  'ms:family-restroom', 'ms:people', 'ms:call', 'ms:front-hand', 'ms:volunteer-activism', 'ms:waving-hand',
+  'ms:light-mode', 'ms:dark-mode', 'ms:ac-unit', 'ms:window', 'ms:door-front', 'ms:pets',
 ];
 
 interface Props {
@@ -101,7 +105,7 @@ export function CategoryEditor({ visible, category, onClose }: Props) {
       {/* Avatar-style preview: the category exactly as it will appear. */}
       <View style={styles.previewWrap}>
         <View style={[styles.preview, { backgroundColor: color }]}>
-          <CategoryIcon icon={icon} size={44} color="#FFFFFF" />
+          <AppIcon icon={icon} size={44} color="#FFFFFF" />
         </View>
       </View>
 
@@ -123,7 +127,7 @@ export function CategoryEditor({ visible, category, onClose }: Props) {
                   { backgroundColor: theme.surface, borderColor: theme.border },
                   selected && { borderColor: theme.primary, backgroundColor: theme.primarySoft },
                 ]}>
-                <CategoryIcon icon={choice} size={22} color={selected ? theme.primary : theme.textSecondary} />
+                <AppIcon icon={choice} size={22} color={selected ? theme.primary : theme.textSecondary} />
               </Pressable>
             );
           })}
@@ -142,9 +146,9 @@ export function CategoryEditor({ visible, category, onClose }: Props) {
               isCustomIcon && { backgroundColor: theme.primarySoft },
             ]}>
             {isCustomIcon ? (
-              <CategoryIcon icon={icon} size={22} />
+              <AppIcon icon={icon} size={22} />
             ) : (
-              <Ionicons name="add" size={24} color={theme.textSecondary} />
+              <Icon name="add" size={24} color={theme.textSecondary} />
             )}
           </Pressable>
         </View>

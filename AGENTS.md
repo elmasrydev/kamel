@@ -20,7 +20,7 @@ Read the exact versioned docs at https://docs.expo.dev/versions/v57.0.0/ before 
 - Buttons: always `AppButton` (`src/components/ui/app-button.tsx`) — pill, heights 40/48/56, variants primary/soft/outline/ghost/danger/dangerSoft.
 - Radii: `Radius.sm` 12 inputs, `md` 16 rows, `lg` 20 cards, `xl` 28 sheets, `full` pills. Shadows: only `Shadows.card` and `Shadows.floating`.
 - Text inputs align to their content script (see `Field`'s `script` prop), not the UI direction.
-- Verify visual changes with `maestro test e2e/galta-design-check.yaml`.
+- Verify visual changes with `maestro test e2e/sawtak-design-check.yaml`.
 
 ## Commands
 

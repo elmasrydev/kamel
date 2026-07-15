@@ -1,4 +1,4 @@
-appId: com.galta.app
+appId: com.sawtak.app
 ---
 - launchApp:
     clearState: true

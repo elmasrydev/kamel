@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, StyleSheet, Switch, View } from 'react-native';
 
-import { CategoryIcon } from '@/components/category-icon';
+import { AppIcon } from '@/components/app-icon';
 import { ThemedText } from '@/components/themed-text';
 import { AppButton } from '@/components/ui/app-button';
 import { Radius, Shadows, Spacing } from '@/constants/theme';
@@ -51,7 +51,7 @@ export function CategorySection({
     <View style={[styles.card, Shadows.card, { backgroundColor: theme.surface }]}>
       <View style={styles.header}>
         <View style={[styles.iconBadge, { backgroundColor: category.color }]}>
-          <CategoryIcon icon={category.icon} size={22} color="#FFFFFF" />
+          <AppIcon icon={category.icon} size={22} color="#FFFFFF" />
         </View>
         <View style={styles.headerText}>
           <ThemedText type="smallBold" numberOfLines={1}>

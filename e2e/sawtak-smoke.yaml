@@ -1,27 +1,27 @@
-appId: com.galta.app
+appId: com.sawtak.app
 ---
 - launchApp:
     clearState: true
 - extendedWaitUntil:
     visible: ".*All.*"
     timeout: 45000
-- takeScreenshot: /tmp/galta-01-speak-en
+- takeScreenshot: /tmp/sawtak-01-speak-en
 - tapOn: ".*Manage.*"
 - assertVisible: "Language"
-- takeScreenshot: /tmp/galta-02-manage-en
+- takeScreenshot: /tmp/sawtak-02-manage-en
 - tapOn: "العربية"
 - extendedWaitUntil:
     visible: "أعد التشغيل الآن"
     timeout: 10000
-- takeScreenshot: /tmp/galta-03-restart-alert
+- takeScreenshot: /tmp/sawtak-03-restart-alert
 - tapOn: "أعد التشغيل الآن"
 - extendedWaitUntil:
     visible: ".*الكل.*"
     timeout: 60000
-- takeScreenshot: /tmp/galta-04-speak-ar
+- takeScreenshot: /tmp/sawtak-04-speak-ar
 - tapOn: ".*إدارة.*"
 - assertVisible: "اللغة"
-- takeScreenshot: /tmp/galta-05-manage-ar
+- takeScreenshot: /tmp/sawtak-05-manage-ar
 - tapOn: "English"
 - extendedWaitUntil:
     visible: "Restart now"
@@ -30,4 +30,4 @@ appId: com.galta.app
 - extendedWaitUntil:
     visible: ".*All.*"
     timeout: 60000
-- takeScreenshot: /tmp/galta-06-back-to-en
+- takeScreenshot: /tmp/sawtak-06-back-to-en

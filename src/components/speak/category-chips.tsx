@@ -1,6 +1,6 @@
-import { ScrollView, StyleSheet, Pressable } from 'react-native';
+import { Pressable, ScrollView, StyleSheet } from 'react-native';
 
-import { CategoryIcon } from '@/components/category-icon';
+import { AppIcon } from '@/components/app-icon';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -28,7 +28,7 @@ export function CategoryChips({ categories, selectedId, onSelect, language, allL
       contentContainerStyle={styles.row}>
       <Chip
         label={allLabel}
-        icon="⭐"
+        icon="ms:apps"
         active={selectedId === null}
         accent={theme.primary}
         onPress={() => onSelect(null)}
@@ -66,16 +66,21 @@ function Chip({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
-      style={[
+      accessibilityLabel={label}
+      style={({ pressed }) => [
         styles.chip,
-        active
-          ? { backgroundColor: accent, borderColor: 'transparent' }
-          : { backgroundColor: theme.surface, borderColor: theme.border },
+        {
+          // The accent ring is always drawn, so an unselected chip still says
+          // which colour its buttons will be.
+          borderColor: accent,
+          backgroundColor: active ? accent : theme.surface,
+          opacity: pressed ? 0.8 : 1,
+        },
       ]}>
-      <CategoryIcon icon={icon} size={17} color={active ? '#ffffff' : theme.textSecondary} />
+      <AppIcon icon={icon} size={24} color={active ? theme.textOnPrimary : accent} />
       <ThemedText
         type="smallBold"
-        style={{ color: active ? '#ffffff' : theme.text }}
+        style={[styles.label, { color: active ? theme.textOnPrimary : theme.text }]}
         numberOfLines={1}>
         {label}
       </ThemedText>
@@ -88,22 +93,23 @@ const styles = StyleSheet.create({
     flexGrow: 0,
   },
   row: {
-    gap: Spacing.two,
-    paddingHorizontal: Spacing.three,
+    gap: Spacing.three - 4,
+    paddingHorizontal: Spacing.four - 4,
     paddingVertical: Spacing.two,
     alignItems: 'center',
   },
-  // 48pt chips: comfortable touch target for motor-impaired users.
+  // 56pt chips: a comfortable target for motor-impaired users.
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.one + 2,
-    height: 48,
-    paddingHorizontal: Spacing.three + 2,
+    gap: Spacing.two,
+    height: 56,
+    paddingHorizontal: Spacing.four - 2,
     borderRadius: Radius.full,
-    borderWidth: 1,
+    borderWidth: 2.5,
   },
-  chipIcon: {
-    fontSize: 18,
+  label: {
+    fontSize: 19,
+    lineHeight: 24,
   },
 });

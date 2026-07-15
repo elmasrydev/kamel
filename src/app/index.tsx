@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -7,40 +8,51 @@ import { ActionButton } from '@/components/speak/action-button';
 import { CategoryChips } from '@/components/speak/category-chips';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { Dock } from '@/components/ui/dock';
+import {
+  ButtonSizeSpec,
+  Dock as DockToken,
+  MaxContentWidth,
+  Spacing,
+} from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useAppStore } from '@/store/useAppStore';
 
 export default function SpeakScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
+  const router = useRouter();
   const language = useAppStore((s) => s.settings.language);
+  const buttonSize = useAppStore((s) => s.settings.buttonSize);
+  const activateOnRelease = useAppStore((s) => s.settings.activateOnRelease);
+  const protectManage = useAppStore((s) => s.settings.protectManage);
   const categories = useAppStore((s) => s.categories);
   const actions = useAppStore((s) => s.actions);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
 
   const activeCategories = useMemo(
     () => categories.filter((c) => c.isActive).sort((a, b) => a.order - b.order),
     [categories],
   );
 
-  const activeCategoryIds = useMemo(
-    () => new Set(activeCategories.map((c) => c.id)),
+  const categoryById = useMemo(
+    () => new Map(activeCategories.map((c) => [c.id, c])),
     [activeCategories],
   );
 
-  const visibleActions = useMemo(() => {
-    return actions
-      .filter((a) => a.isActive && activeCategoryIds.has(a.categoryId))
-      .filter((a) => selectedId === null || a.categoryId === selectedId)
-      .sort((a, b) => a.order - b.order);
-  }, [actions, activeCategoryIds, selectedId]);
-
-  const accentFor = (categoryId: string) =>
-    activeCategories.find((c) => c.id === categoryId)?.color ?? theme.text;
+  const visibleActions = useMemo(
+    () =>
+      actions
+        .filter((a) => a.isActive && categoryById.has(a.categoryId))
+        .filter((a) => selectedId === null || a.categoryId === selectedId)
+        .sort((a, b) => a.order - b.order),
+    [actions, categoryById, selectedId],
+  );
 
   const hasContent = activeCategories.length > 0;
+  const columns = ButtonSizeSpec[buttonSize].columns;
 
   return (
     <ThemedView style={styles.container}>
@@ -49,7 +61,10 @@ export default function SpeakScreen() {
           <CategoryChips
             categories={activeCategories}
             selectedId={selectedId}
-            onSelect={setSelectedId}
+            onSelect={(id) => {
+              setSelectedId(id);
+              setSpeakingId(null);
+            }}
             language={language}
             allLabel={t('speak.all')}
           />
@@ -60,20 +75,40 @@ export default function SpeakScreen() {
         ) : visibleActions.length === 0 ? (
           <EmptyState body={t('speak.noActions')} />
         ) : (
-          <ScrollView
-            contentContainerStyle={styles.grid}
-            showsVerticalScrollIndicator={false}>
-            {visibleActions.map((action) => (
-              <ActionButton
-                key={action.id}
-                action={action}
-                language={language}
-                accent={accentFor(action.categoryId)}
-              />
-            ))}
+          <ScrollView contentContainerStyle={styles.grid} showsVerticalScrollIndicator={false}>
+            {visibleActions.map((action) => {
+              const category = categoryById.get(action.categoryId);
+              return (
+                <View
+                  key={action.id}
+                  // Percentage basis rather than flexBasis on the child so the
+                  // column count follows the chosen button size.
+                  style={{ width: `${100 / columns}%`, padding: Spacing.two + 1 }}>
+                  <ActionButton
+                    action={action}
+                    language={language}
+                    accent={category?.color ?? theme.primary}
+                    icon={category?.icon ?? 'ms:chat-bubble'}
+                    size={buttonSize}
+                    activateOnRelease={activateOnRelease}
+                    dimmed={speakingId !== null && speakingId !== action.id}
+                    onSpeakingChange={(speaking) =>
+                      setSpeakingId(speaking ? action.id : null)
+                    }
+                  />
+                </View>
+              );
+            })}
           </ScrollView>
         )}
       </SafeAreaView>
+
+      <Dock
+        active="speak"
+        protectManage={protectManage}
+        onSpeak={() => setSelectedId(null)}
+        onManage={() => router.push('/manage')}
+      />
     </ThemedView>
   );
 }
@@ -82,11 +117,11 @@ function EmptyState({ title, body }: { title?: string; body: string }) {
   return (
     <View style={styles.empty}>
       {title && (
-        <ThemedText type="subtitle" style={styles.emptyTitle}>
+        <ThemedText type="subtitle" style={styles.center}>
           {title}
         </ThemedText>
       )}
-      <ThemedText type="default" themeColor="textSecondary" style={styles.emptyBody}>
+      <ThemedText type="default" themeColor="textSecondary" style={styles.center}>
         {body}
       </ThemedText>
     </View>
@@ -108,9 +143,10 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     // Rows pack from the top even when only a few buttons are visible.
     alignContent: 'flex-start',
-    gap: Spacing.three,
-    padding: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.four,
+    paddingHorizontal: Spacing.three - 1,
+    paddingTop: Spacing.two,
+    // Clear the floating dock, which overlays this scroll view.
+    paddingBottom: DockToken.insetBottom + DockToken.height + Spacing.four,
   },
   empty: {
     flex: 1,
@@ -119,10 +155,7 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
     padding: Spacing.four,
   },
-  emptyTitle: {
-    textAlign: 'center',
-  },
-  emptyBody: {
+  center: {
     textAlign: 'center',
   },
 });

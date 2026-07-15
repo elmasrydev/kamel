@@ -1,3 +1,5 @@
+import type { ButtonSize, Contrast } from '@/constants/theme';
+
 export type Lang = 'en' | 'ar';
 
 export const LANGS: Lang[] = ['en', 'ar'];
@@ -16,7 +18,10 @@ export type AudioSource =
 export interface Category {
   id: string;
   name: Record<Lang, string>;
-  /** Emoji used as the category icon — cross-platform and user-editable. */
+  /**
+   * Category icon, in one of three forms resolved by `<AppIcon>`:
+   * `ms:<name>` a Material icon, `ion:<name>` an Ionicon, or a bare emoji.
+   */
   icon: string;
   /** Accent color (hex) used for the chip and its action buttons. */
   color: string;
@@ -38,4 +43,22 @@ export interface Action {
 export interface Settings {
   /** Active language for both UI and speech. */
   language: Lang;
+  /** Explicit appearance choice — deliberately not the OS setting. */
+  contrast: Contrast;
+  /** Speak-grid tile scale, chosen during setup. */
+  buttonSize: ButtonSize;
+  /**
+   * Optional name of the person using the board. Empty string means unset;
+   * when present it personalises spoken phrases.
+   */
+  patientName: string;
+  /**
+   * Fire a phrase on finger-lift inside the button rather than on touch-down,
+   * so sliding off cancels. Helps with tremor.
+   */
+  activateOnRelease: boolean;
+  /** Require a 3-second hold on the Manage dock button to leave the board. */
+  protectManage: boolean;
+  /** False until the welcome + setup flow is finished. */
+  onboarded: boolean;
 }
