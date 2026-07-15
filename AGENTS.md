@@ -12,6 +12,7 @@ Read the exact versioned docs at https://docs.expo.dev/versions/v57.0.0/ before 
 - Strings live in `src/i18n/{en,ar}.ts`; always go through i18next `t()`.
 - Fonts: Lexend (Latin) + IBM Plex Sans Arabic — resolved via `src/constants/fonts.ts` (`fontFamily`, `getTextStyle`) and the `useTypography()` / `useLanguageFont()` hooks. Never hardcode font family names in components.
 - Direction: `useRTL()` hook (`src/hooks/use-rtl.ts`) in components, `src/lib/rtl.ts` statics elsewhere. Prefer logical properties (marginStart/End, start/end). Language switch triggers `I18nManager.forceRTL` + app reload (`src/lib/reload.ts`).
+- **Never write `textAlign: 'left'`/`'right'` in a component.** RN swaps those two values whenever the *native* layer is RTL, so a literal means the opposite side half the time. `ThemedText` already applies logical start alignment for every string in the app — let it, and only override for genuinely centered text (`textAlign: 'center'` is direction-neutral and safe).
 
 ## Design system ("calm, clear, caring")
 

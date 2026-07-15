@@ -5,7 +5,6 @@ import { CategoryIcon } from '@/components/category-icon';
 import { ThemedText } from '@/components/themed-text';
 import { AppButton } from '@/components/ui/app-button';
 import { Radius, Shadows, Spacing } from '@/constants/theme';
-import { useRTL } from '@/hooks/use-rtl';
 import { useTheme } from '@/hooks/use-theme';
 import type { Action, Category, Lang } from '@/store/types';
 import { useAppStore } from '@/store/useAppStore';
@@ -29,9 +28,6 @@ export function CategorySection({
 }: Props) {
   const { t } = useTranslation();
   const theme = useTheme();
-  // Logical start alignment from the hook (RN swaps 'left' to physical right
-  // when native RTL is active; the hook handles the dev-mode mismatch).
-  const { textAlign } = useRTL();
   const toggleCategoryActive = useAppStore((s) => s.toggleCategoryActive);
   const toggleActionActive = useAppStore((s) => s.toggleActionActive);
   const deleteCategory = useAppStore((s) => s.deleteCategory);
@@ -58,7 +54,7 @@ export function CategorySection({
           <CategoryIcon icon={category.icon} size={22} color="#FFFFFF" />
         </View>
         <View style={styles.headerText}>
-          <ThemedText type="smallBold" numberOfLines={1} style={{ textAlign }}>
+          <ThemedText type="smallBold" numberOfLines={1}>
             {category.name[language]}
           </ThemedText>
           {category.isPreset && (
@@ -97,7 +93,7 @@ export function CategorySection({
         {actions.map((action) => (
           <View key={action.id} style={[styles.actionRow, { borderTopColor: theme.border }]}>
             <Pressable style={styles.actionLabel} onPress={() => onEditAction(action)}>
-              <ThemedText numberOfLines={1} style={{ textAlign }}>
+              <ThemedText numberOfLines={1}>
                 {action.label[language]}
               </ThemedText>
             </Pressable>
@@ -146,9 +142,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  icon: {
-    fontSize: 20,
   },
   headerText: {
     flex: 1,

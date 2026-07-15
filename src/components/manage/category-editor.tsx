@@ -8,6 +8,7 @@ import { ThemedText } from '@/components/themed-text';
 import { AppButton } from '@/components/ui/app-button';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { extractEmoji } from '@/lib/emoji';
 import type { Category } from '@/store/types';
 import { useAppStore } from '@/store/useAppStore';
 import { EditorModal } from './editor-modal';
@@ -32,23 +33,6 @@ const ICON_CHOICES = [
   'ion:moon', 'ion:walk', 'ion:home', 'ion:chatbubbles', 'ion:game-controller',
 ];
 
-/**
- * Keep only emoji from typed input (last complete emoji sequence wins).
- * Letters/digits/punctuation produce no match, so the field ignores them.
- */
-function extractEmoji(text: string): string {
-  try {
-    // ‍ = zero-width joiner, ️ = emoji variation selector.
-    const emojiRe =
-      /\p{Extended_Pictographic}(?:[‍️]|\p{Extended_Pictographic}|\p{Emoji_Modifier})*/gu;
-    const matches = text.match(emojiRe);
-    return matches ? matches[matches.length - 1] : '';
-  } catch {
-    // Engine without property-escape support: accept nothing rather than text.
-    return '';
-  }
-}
-
 interface Props {
   visible: boolean;
   category: Category | null;
@@ -66,12 +50,15 @@ export function CategoryEditor({ visible, category, onClose }: Props) {
   // editor (via key) every time it opens, so no reset effect is needed.
   const [nameEn, setNameEn] = useState(category?.name.en ?? '');
   const [nameAr, setNameAr] = useState(category?.name.ar ?? '');
-  const [icon, setIcon] = useState(category?.icon ?? '⭐');
+  const [icon, setIcon] = useState(category?.icon ?? ICON_CHOICES[0]);
   const [color, setColor] = useState(category?.color ?? PALETTE[0]);
   const emojiInputRef = useRef<TextInput>(null);
 
-  // An emoji picked via the keyboard rather than the curated grid.
-  const isCustomEmoji = !icon.startsWith('ion:') && !ICON_CHOICES.includes(icon);
+  // Any icon the curated grid cannot show: an emoji picked from the keyboard,
+  // or an icon saved by an older build whose choice has since been retired.
+  // Either way the "+" tile stands in for it, so it stays visible and is only
+  // replaced deliberately.
+  const isCustomIcon = icon.length > 0 && !ICON_CHOICES.includes(icon);
 
   const canSave = nameEn.trim().length > 0 && nameAr.trim().length > 0 && icon.trim().length > 0;
 
@@ -147,14 +134,14 @@ export function CategoryEditor({ visible, category, onClose }: Props) {
             onPress={() => emojiInputRef.current?.focus()}
             accessibilityRole="button"
             accessibilityLabel={t('manage.customEmoji')}
-            accessibilityState={{ selected: isCustomEmoji }}
+            accessibilityState={{ selected: isCustomIcon }}
             style={[
               styles.iconCell,
               styles.customCell,
-              { borderColor: isCustomEmoji ? theme.primary : theme.textSecondary },
-              isCustomEmoji && { backgroundColor: theme.primarySoft },
+              { borderColor: isCustomIcon ? theme.primary : theme.textSecondary },
+              isCustomIcon && { backgroundColor: theme.primarySoft },
             ]}>
-            {isCustomEmoji ? (
+            {isCustomIcon ? (
               <CategoryIcon icon={icon} size={22} />
             ) : (
               <Ionicons name="add" size={24} color={theme.textSecondary} />
@@ -162,6 +149,8 @@ export function CategoryEditor({ visible, category, onClose }: Props) {
           </Pressable>
         </View>
 
+        {/* Offscreen focus target only — the "+" tile above is the accessible
+            entry point, so keep this out of the screen-reader tree entirely. */}
         <TextInput
           ref={emojiInputRef}
           value=""
@@ -174,6 +163,10 @@ export function CategoryEditor({ visible, category, onClose }: Props) {
           }}
           autoCorrect={false}
           caretHidden
+          maxLength={16}
+          accessible={false}
+          accessibilityElementsHidden
+          importantForAccessibility="no"
           style={styles.hiddenInput}
         />
       </View>
@@ -242,7 +235,6 @@ const styles = StyleSheet.create({
   },
   customCell: {
     borderStyle: 'dashed',
-    backgroundColor: 'transparent',
   },
   // Focus target for the emoji keyboard — never visible.
   hiddenInput: {
