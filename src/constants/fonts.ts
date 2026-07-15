@@ -56,7 +56,7 @@ export function fontFamily(lang: Lang, weight: FontWeight): string {
 
 // ---------------------------------------------------------------------------
 // Typography scale (ported from mo-elbooklets src/config/fonts.ts, minus the
-// baked-in colors — kamel themes text color via ThemedText/useTheme).
+// baked-in colors — Sawtak themes text color via ThemedText/useTheme).
 // ---------------------------------------------------------------------------
 
 export const fontWeights = {

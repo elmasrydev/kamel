@@ -1,20 +1,22 @@
 {
   "expo": {
-    "name": "كامل",
-    "slug": "galta",
+    "name": "Sawtak",
+    "slug": "sawtak",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/logo.png",
-    "scheme": "galta",
-    "userInterfaceStyle": "automatic",
+    "scheme": "sawtak",
+    "userInterfaceStyle": "light",
     "ios": {
-      "bundleIdentifier": "com.galta.app"
+      "bundleIdentifier": "com.sawtak.app",
+      "supportsTablet": true
     },
     "android": {
-      "package": "com.galta.app",
+      "package": "com.sawtak.app",
       "adaptiveIcon": {
-        "backgroundColor": "#FFFFFF",
-        "foregroundImage": "./assets/images/logo.png"
+        "backgroundColor": "#2563EB",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
       "permissions": [
@@ -31,9 +33,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#FFFFFF",
-          "image": "./assets/images/logo.png",
-          "imageWidth": 220
+          "backgroundColor": "#2563EB",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 200
         }
       ],
       [

@@ -2,8 +2,24 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import type { ButtonSize, Contrast } from '@/constants/theme';
 import { buildSeedData, SEED_VERSION } from './seed';
 import type { Action, AudioSource, Category, Lang, Settings } from './types';
+
+export const DEFAULT_SETTINGS: Settings = {
+  language: 'en',
+  contrast: 'standard',
+  buttonSize: 'large',
+  // On by default: firing on touch-down makes every brush of the screen speak,
+  // and a phrase said by accident is one the person cannot take back. Waiting
+  // for the lift costs nothing and leaves sliding off as a way out.
+  activateOnRelease: true,
+  // On by default: the board is handed to someone who taps everything, and an
+  // accidental trip into Manage takes their voice away until a carer returns.
+  protectManage: true,
+  languageChosen: false,
+  onboarded: false,
+};
 
 let idCounter = 0;
 function makeId(prefix: string): string {
@@ -19,6 +35,12 @@ interface AppState {
   hydrated: boolean;
 
   setLanguage: (language: Lang) => void;
+  setContrast: (contrast: Contrast) => void;
+  setButtonSize: (buttonSize: ButtonSize) => void;
+  setActivateOnRelease: (activateOnRelease: boolean) => void;
+  setProtectManage: (protectManage: boolean) => void;
+  markLanguageChosen: () => void;
+  completeOnboarding: () => void;
 
   toggleCategoryActive: (id: string) => void;
   toggleActionActive: (id: string) => void;
@@ -72,11 +94,20 @@ export const useAppStore = create<AppState>()(
     (set) => ({
       categories: initial.categories,
       actions: initial.actions,
-      settings: { language: 'en' },
+      settings: DEFAULT_SETTINGS,
       seedVersion: SEED_VERSION,
       hydrated: false,
 
       setLanguage: (language) => set((s) => ({ settings: { ...s.settings, language } })),
+      setContrast: (contrast) => set((s) => ({ settings: { ...s.settings, contrast } })),
+      setButtonSize: (buttonSize) => set((s) => ({ settings: { ...s.settings, buttonSize } })),
+      setActivateOnRelease: (activateOnRelease) =>
+        set((s) => ({ settings: { ...s.settings, activateOnRelease } })),
+      setProtectManage: (protectManage) =>
+        set((s) => ({ settings: { ...s.settings, protectManage } })),
+      markLanguageChosen: () =>
+        set((s) => ({ settings: { ...s.settings, languageChosen: true } })),
+      completeOnboarding: () => set((s) => ({ settings: { ...s.settings, onboarded: true } })),
 
       toggleCategoryActive: (id) =>
         set((s) => ({
@@ -172,7 +203,7 @@ export const useAppStore = create<AppState>()(
         }),
     }),
     {
-      name: 'galta-store-v1',
+      name: 'sawtak-store-v1',
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (s) => ({
         categories: s.categories,
@@ -188,6 +219,10 @@ export const useAppStore = create<AppState>()(
           state.actions = merged.actions;
           state.seedVersion = SEED_VERSION;
         }
+        // A build that predates any of these keys rehydrates a Settings object
+        // missing them; without this, `contrast` lands as undefined and
+        // Colors[undefined] throws on first paint.
+        state.settings = { ...DEFAULT_SETTINGS, ...state.settings };
         state.hydrated = true;
       },
     },

@@ -1,110 +1,82 @@
-import { useMemo, useState } from 'react';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ActionEditor } from '@/components/manage/action-editor';
-import { CategoryEditor } from '@/components/manage/category-editor';
-import { CategorySection } from '@/components/manage/category-section';
-import { LanguageToggle } from '@/components/manage/language-toggle';
+import { LanguageSheet } from '@/components/manage/language-sheet';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { AppButton } from '@/components/ui/app-button';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import type { Action, Category } from '@/store/types';
+import { Dock } from '@/components/ui/dock';
+import { NavCard } from '@/components/ui/setting-rows';
+import { Dock as DockToken, MaxContentWidth, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { useAppStore } from '@/store/useAppStore';
 
-type CategoryEditorState = { open: boolean; category: Category | null };
-type ActionEditorState = { open: boolean; categoryId: string; action: Action | null };
-
+/**
+ * Manage hub. Voices & recording is intentionally absent as a destination:
+ * a phrase's voice is edited on the phrase itself, inside the board.
+ */
 export default function ManageScreen() {
   const { t } = useTranslation();
-  const language = useAppStore((s) => s.settings.language);
-  const categories = useAppStore((s) => s.categories);
-  const actions = useAppStore((s) => s.actions);
-
-  const [catEditor, setCatEditor] = useState<CategoryEditorState>({ open: false, category: null });
-  const [actEditor, setActEditor] = useState<ActionEditorState>({
-    open: false,
-    categoryId: '',
-    action: null,
-  });
-
-  const sortedCategories = useMemo(
-    () => [...categories].sort((a, b) => a.order - b.order),
-    [categories],
-  );
-
-  const actionsByCategory = useMemo(() => {
-    const map = new Map<string, Action[]>();
-    actions
-      .slice()
-      .sort((a, b) => a.order - b.order)
-      .forEach((a) => {
-        const list = map.get(a.categoryId) ?? [];
-        list.push(a);
-        map.set(a.categoryId, list);
-      });
-    return map;
-  }, [actions]);
+  const theme = useTheme();
+  const router = useRouter();
+  const protectManage = useAppStore((s) => s.settings.protectManage);
+  const [langOpen, setLangOpen] = useState(false);
 
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
-        <ScrollView
-          contentContainerStyle={styles.content}
-          keyboardShouldPersistTaps="handled">
-          <ThemedText type="subtitle">{t('manage.title')}</ThemedText>
+        <ScrollView contentContainerStyle={styles.content}>
+          <ThemedText type="subtitle" style={styles.title}>
+            {t('manage.settings')}
+          </ThemedText>
 
-          <LanguageToggle />
-
-          <View style={styles.sectionHeader}>
-            <ThemedText type="smallBold" themeColor="textSecondary">
-              {t('manage.categories')}
-            </ThemedText>
-            <AppButton
-              title={`+ ${t('manage.addCategory')}`}
-              variant="soft"
-              size="sm"
-              onPress={() => setCatEditor({ open: true, category: null })}
+          <View style={styles.cards}>
+            <NavCard
+              icon="grid-view"
+              tint={theme.primary}
+              tintSoft={theme.primarySoft}
+              title={t('manage.boardTitle')}
+              subtitle={t('manage.boardSubtitle')}
+              onPress={() => router.push('/board')}
+            />
+            <NavCard
+              icon="translate"
+              tint={theme.success}
+              tintSoft={theme.primarySoft}
+              title={t('manage.languageTitle')}
+              subtitle={t('manage.languageSubtitle')}
+              // Opens the picker in place rather than pushing a page.
+              onPress={() => setLangOpen(true)}
+            />
+            <NavCard
+              icon="accessibility-new"
+              tint={theme.primary}
+              tintSoft={theme.primarySoft}
+              title={t('manage.accessibilityTitle')}
+              subtitle={t('manage.accessibilitySubtitle')}
+              onPress={() => router.push('/accessibility')}
+            />
+            <NavCard
+              icon="help"
+              tint={theme.textSecondary}
+              tintSoft={theme.backgroundElement}
+              title={t('manage.aboutTitle')}
+              subtitle={t('manage.aboutSubtitle')}
+              onPress={() => router.push('/about')}
             />
           </View>
-
-          {sortedCategories.map((category) => (
-            <CategorySection
-              key={category.id}
-              category={category}
-              actions={actionsByCategory.get(category.id) ?? []}
-              language={language}
-              onEditCategory={(c) => setCatEditor({ open: true, category: c })}
-              onAddAction={(categoryId) => setActEditor({ open: true, categoryId, action: null })}
-              onEditAction={(action) =>
-                setActEditor({ open: true, categoryId: action.categoryId, action })
-              }
-            />
-          ))}
-
-          <View style={{ height: BottomTabInset }} />
         </ScrollView>
       </SafeAreaView>
 
-      {/* key remounts each editor per open so its state re-initializes from props */}
-      <CategoryEditor
-        key={catEditor.open ? `cat-${catEditor.category?.id ?? 'new'}` : 'cat-closed'}
-        visible={catEditor.open}
-        category={catEditor.category}
-        onClose={() => setCatEditor({ open: false, category: null })}
-      />
-      <ActionEditor
-        key={
-          actEditor.open
-            ? `act-${actEditor.categoryId}-${actEditor.action?.id ?? 'new'}`
-            : 'act-closed'
-        }
-        visible={actEditor.open}
-        categoryId={actEditor.categoryId}
-        action={actEditor.action}
-        onClose={() => setActEditor({ open: false, categoryId: '', action: null })}
+      <LanguageSheet visible={langOpen} onClose={() => setLangOpen(false)} />
+
+      <Dock
+        active="manage"
+        protectManage={protectManage}
+        onSpeak={() => router.replace('/')}
+        onManage={() => {}}
       />
     </ThemedView>
   );
@@ -121,13 +93,16 @@ const styles = StyleSheet.create({
     maxWidth: MaxContentWidth,
   },
   content: {
-    padding: Spacing.three,
-    gap: Spacing.three,
+    paddingHorizontal: Spacing.four,
+    paddingTop: Spacing.four,
+    paddingBottom: DockToken.insetBottom + DockToken.height + Spacing.four,
   },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: Spacing.one,
+  title: {
+    fontSize: 32,
+    lineHeight: 40,
+  },
+  cards: {
+    marginTop: Spacing.four,
+    gap: Spacing.three - 4,
   },
 });

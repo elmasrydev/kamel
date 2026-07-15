@@ -1,0 +1,76 @@
+appId: com.sawtak.app
+---
+- launchApp:
+    clearState: true
+# A cleared store is not onboarded, so the board is two screens away. English is
+# already selected here, so tapping Continue needs no RTL restart.
+- extendedWaitUntil:
+    visible: "Continue"
+    timeout: 60000
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: "Start"
+    timeout: 20000
+- tapOn: "Start"
+- extendedWaitUntil:
+    visible: ".*All.*"
+    timeout: 60000
+- takeScreenshot: /tmp/design-01-speak-en
+# Manage is hold-gated (3s) and default-on, so a tap deliberately does nothing.
+# Maestro's longPressOn takes no duration, so hold via a zero-distance swipe.
+# The dock lays out with logical start/end, so Manage sits on the right in LTR
+# and mirrors to the left in RTL — hence the different x below.
+- swipe:
+    start: "78%, 92%"
+    end: "78%, 92%"
+    duration: 4000
+- extendedWaitUntil:
+    visible: "Language"
+    timeout: 10000
+- takeScreenshot: /tmp/design-02-manage-en
+# Manage is a menu; the categories themselves live one level deeper.
+- tapOn: "Buttons & Categories"
+- extendedWaitUntil:
+    visible: "Edit category"
+    timeout: 10000
+- tapOn: "Edit category"
+- extendedWaitUntil:
+    visible: "Save"
+    timeout: 10000
+- takeScreenshot: /tmp/design-03-editor-en
+# First Cancel dismisses the editor sheet; the second is the header's back
+# button, which carries the same label. (`back` is Android-only — on iOS it
+# does not pop the stack.)
+- tapOn: "Cancel"
+- tapOn: "Cancel"
+- extendedWaitUntil:
+    visible: "Language"
+    timeout: 10000
+- tapOn: "Language"
+- tapOn: "العربية"
+- extendedWaitUntil:
+    visible: "أعد التشغيل الآن"
+    timeout: 10000
+- tapOn: "أعد التشغيل الآن"
+- extendedWaitUntil:
+    visible: ".*الكل.*"
+    timeout: 60000
+- takeScreenshot: /tmp/design-04-speak-ar
+# Mirrored: the dock's Manage slot is on the left once the layout is RTL.
+- swipe:
+    start: "22%, 92%"
+    end: "22%, 92%"
+    duration: 4000
+- extendedWaitUntil:
+    visible: "اللغة"
+    timeout: 10000
+- takeScreenshot: /tmp/design-05-manage-ar
+- tapOn: "الأزرار والفئات"
+- extendedWaitUntil:
+    visible: "تعديل الفئة"
+    timeout: 10000
+- tapOn: "تعديل الفئة"
+- extendedWaitUntil:
+    visible: "حفظ"
+    timeout: 10000
+- takeScreenshot: /tmp/design-06-editor-ar

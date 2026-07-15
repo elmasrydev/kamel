@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Generates the bundled preset audio for Galta using macOS `say` (offline TTS)
+# Generates the bundled preset audio for Sawtak using macOS `say` (offline TTS)
 # and converts to .m4a with afconvert. Run from the project root:
 #
 #   bash scripts/generate-preset-audio.sh
@@ -22,7 +22,7 @@ mkdir -p "$OUT_EN" "$OUT_AR"
 gen() {
   local voice="$1" text="$2" out="$3"
   local tmp
-  tmp="$(mktemp -t galta_say).aiff"
+  tmp="$(mktemp -t sawtak_say).aiff"
   say -v "$voice" -o "$tmp" "$text"
   afconvert -f m4af -d aac "$tmp" "$out"
   rm -f "$tmp"

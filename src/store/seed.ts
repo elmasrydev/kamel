@@ -24,7 +24,7 @@ interface SeedCategory {
 export const SEED_CATEGORIES: SeedCategory[] = [
   {
     id: 'food',
-    icon: '🍽️',
+    icon: 'ms:restaurant',
     color: '#F59E0B',
     en: 'Food & Drink',
     ar: 'الطعام والشراب',
@@ -40,7 +40,7 @@ export const SEED_CATEGORIES: SeedCategory[] = [
   },
   {
     id: 'movement',
-    icon: '🧍',
+    icon: 'ms:chair',
     color: '#10B981',
     en: 'Movement & Position',
     ar: 'الحركة والوضعية',
@@ -55,7 +55,7 @@ export const SEED_CATEGORIES: SeedCategory[] = [
   },
   {
     id: 'tv',
-    icon: '📺',
+    icon: 'ms:tv',
     color: '#6366F1',
     en: 'TV & Entertainment',
     ar: 'التلفاز والترفيه',
@@ -70,7 +70,7 @@ export const SEED_CATEGORIES: SeedCategory[] = [
   },
   {
     id: 'personal',
-    icon: '🚻',
+    icon: 'ms:wc',
     color: '#0EA5E9',
     en: 'Personal Needs',
     ar: 'الاحتياجات الشخصية',
@@ -85,7 +85,7 @@ export const SEED_CATEGORIES: SeedCategory[] = [
   },
   {
     id: 'feelings',
-    icon: '🤕',
+    icon: 'ms:healing',
     color: '#EF4444',
     en: 'Feelings & Pain',
     ar: 'المشاعر والألم',
@@ -100,7 +100,7 @@ export const SEED_CATEGORIES: SeedCategory[] = [
   },
   {
     id: 'needs',
-    icon: '🙏',
+    icon: 'ms:front-hand',
     color: '#8B5CF6',
     en: 'Basic Needs',
     ar: 'احتياجات أساسية',
@@ -116,7 +116,7 @@ export const SEED_CATEGORIES: SeedCategory[] = [
   },
   {
     id: 'people',
-    icon: '👥',
+    icon: 'ms:family-restroom',
     color: '#EC4899',
     en: 'People',
     ar: 'أشخاص',
@@ -161,4 +161,4 @@ export function buildSeedData(): { categories: Category[]; actions: Action[] } {
 }
 
 /** Bumped when seed content changes so persisted stores can re-merge presets. */
-export const SEED_VERSION = 1;
+export const SEED_VERSION = 2;

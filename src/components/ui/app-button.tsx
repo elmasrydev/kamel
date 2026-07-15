@@ -33,7 +33,7 @@ interface Props extends Omit<PressableProps, 'style'> {
 const FONT_SIZE: Record<AppButtonSize, number> = { sm: 14, md: 16, lg: 18 };
 
 /**
- * Galta button standard: pill shape, heights 40/48/56, semibold label in the
+ * Sawtak button standard: pill shape, heights 40/48/56, semibold label in the
  * active language's face, pressed = 0.88 opacity. Primary carries the single
  * "floating" shadow; everything else sits flat.
  */

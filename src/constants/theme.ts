@@ -1,5 +1,5 @@
 /**
- * Galta design tokens — "calm, clear, caring".
+ * Sawtak design tokens — "calm, clear, caring".
  * One brand blue + soft tint, quiet neutral surfaces, and loud content
  * (category colors live on the speak grid, not in the chrome).
  */
@@ -8,40 +8,74 @@ import '@/global.css';
 
 import { Platform } from 'react-native';
 
+/**
+ * Appearance is an explicit user choice, not the OS setting: carers set the
+ * device up once for someone who cannot re-adjust it themselves, so a system
+ * dark-mode schedule flipping the board at sunset would be a hazard.
+ */
+export type Contrast = 'standard' | 'high' | 'dark';
+
+export const CONTRASTS: Contrast[] = ['standard', 'high', 'dark'];
+
 export const Colors = {
-  light: {
+  standard: {
     text: '#0F172A',
-    textSecondary: '#5C6675',
-    background: '#F6F8FB',
+    textSecondary: '#64748B',
+    background: '#F8FAFC',
     surface: '#FFFFFF',
-    backgroundElement: '#EFF2F7',
-    backgroundSelected: '#E2E7EF',
-    primary: '#0A6CDB',
-    primarySoft: '#E8F2FD',
+    backgroundElement: '#F1F5F9',
+    backgroundSelected: '#EFF6FF',
+    primary: '#2563EB',
+    primarySoft: '#EFF6FF',
     textOnPrimary: '#FFFFFF',
-    danger: '#E5484D',
-    dangerSoft: '#FDECEC',
-    success: '#18A957',
-    border: 'rgba(15, 23, 42, 0.08)',
+    danger: '#EF4444',
+    dangerSoft: '#FEF2F2',
+    success: '#10B981',
+    border: '#E2E8F0',
+    /** Outline drawn around content tiles (category color in standard). */
+    tileBorderWidth: 3,
+  },
+  /**
+   * High contrast is not "darker grey": every neutral collapses to pure
+   * black/white so text sits at 21:1, and the brand blue darkens until it
+   * clears WCAG AAA on white (#2563EB is 5.17:1 — passes AA, fails AAA;
+   * #0040B0 is 8.90:1). Every token in this block is >=7:1.
+   */
+  high: {
+    text: '#000000',
+    textSecondary: '#1A1A1A',
+    background: '#FFFFFF',
+    surface: '#FFFFFF',
+    backgroundElement: '#FFFFFF',
+    backgroundSelected: '#E5EDFF',
+    primary: '#0040B0',
+    primarySoft: '#E5EDFF',
+    textOnPrimary: '#FFFFFF',
+    danger: '#B00000',
+    dangerSoft: '#FFE5E5',
+    success: '#006400',
+    border: '#000000',
+    tileBorderWidth: 4,
   },
   dark: {
-    text: '#F2F5F8',
-    textSecondary: '#9AA6B4',
-    background: '#0C1117',
-    surface: '#161D26',
-    backgroundElement: '#1E2732',
-    backgroundSelected: '#2A3542',
-    primary: '#4A97EA',
-    primarySoft: '#12293F',
-    textOnPrimary: '#FFFFFF',
-    danger: '#F2555A',
-    dangerSoft: '#3A1D1F',
-    success: '#2BC46D',
-    border: 'rgba(255, 255, 255, 0.10)',
+    text: '#F8FAFC',
+    textSecondary: '#94A3B8',
+    background: '#0B1220',
+    surface: '#171F2E',
+    backgroundElement: '#1E293B',
+    backgroundSelected: '#1E3A5F',
+    primary: '#60A5FA',
+    primarySoft: '#172A47',
+    textOnPrimary: '#0B1220',
+    danger: '#F87171',
+    dangerSoft: '#3B1D1D',
+    success: '#34D399',
+    border: '#334155',
+    tileBorderWidth: 3,
   },
 } as const;
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+export type ThemeColor = Exclude<keyof typeof Colors.standard, 'tileBorderWidth'>;
 
 export const Fonts = Platform.select({
   ios: {
@@ -122,3 +156,29 @@ export const Shadows = {
 // small breathing gap above it (was 50/80 for the translucent native tabs).
 export const BottomTabInset = 8;
 export const MaxContentWidth = 800;
+
+/**
+ * Speak-grid sizing, chosen once during setup. `columns` drops to 1 at extra
+ * large so the tile keeps a usable label size on a phone rather than
+ * shrink-wrapping the text.
+ */
+export type ButtonSize = 'small' | 'large' | 'xlarge';
+
+export const BUTTON_SIZES: ButtonSize[] = ['small', 'large', 'xlarge'];
+
+export const ButtonSizeSpec = {
+  small: { height: 120, icon: 40, label: 16, columns: 3 },
+  large: { height: 160, icon: 64, label: 22, columns: 2 },
+  xlarge: { height: 200, icon: 84, label: 28, columns: 1 },
+} as const;
+
+/** Floating dock: a pill that hovers above content on Speak and Manage. */
+export const Dock = {
+  height: 76,
+  inner: 64,
+  insetX: 32,
+  insetBottom: 44,
+} as const;
+
+/** Milliseconds the Manage button must be held when the gate is enabled. */
+export const MANAGE_HOLD_MS = 3000;

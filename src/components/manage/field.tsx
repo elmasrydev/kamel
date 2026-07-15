@@ -1,4 +1,4 @@
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { I18nManager, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
@@ -23,6 +23,13 @@ export function Field({ label, script, style, ...rest }: Props) {
   // Align to the content's script, not the device layout direction.
   const contentRTL = script ? script === 'ar' : isRTL;
 
+  // RN swaps 'left'/'right' whenever the NATIVE layer is RTL, so the literal
+  // to write depends on both the side we want and who is swapping. Writing
+  // `contentRTL ? 'right' : 'left'` reads correct but renders backwards under
+  // a native-RTL layout — an English field in the Arabic UI would sit right.
+  // Same rule as useRTL: when the two disagree, 'right' is the answer.
+  const textAlign = contentRTL !== I18nManager.isRTL ? 'right' : 'left';
+
   return (
     <View style={styles.wrapper}>
       <ThemedText type="smallBold" themeColor="textSecondary">
@@ -37,7 +44,7 @@ export function Field({ label, script, style, ...rest }: Props) {
             borderColor: theme.border,
             color: theme.text,
             fontFamily: font('regular', script),
-            textAlign: contentRTL ? 'right' : 'left',
+            textAlign,
             writingDirection: contentRTL ? 'rtl' : 'ltr',
           },
           style,
