@@ -31,10 +31,13 @@ export const useRTL = () => {
     alignStart: (isMismatch ? 'flex-end' : 'flex-start') as FlexStyle['alignItems'],
     alignEnd: (isMismatch ? 'flex-start' : 'flex-end') as FlexStyle['alignItems'],
 
-    // TEXT ALIGNMENT — logical start. When native RTL is synced, RN swaps
-    // 'left' to physical right automatically; when mismatched (dev before a
-    // restart) fall back to the physical side.
-    textAlign: (isMismatch ? getPhysical('right', 'left') : 'left') as 'left' | 'right',
+    // TEXT ALIGNMENT — RN swaps 'left'/'right' whenever the NATIVE layer is
+    // RTL, so the value to write depends on nativeRTL, not on isRTL alone.
+    // Synced: 'left' is logical start in both directions (native swaps it for
+    // Arabic). Mismatched, either way round, the answer is 'right': with
+    // native LTR it means physical right (what Arabic wants), and with native
+    // RTL it is swapped to physical left (what English wants).
+    textAlign: (isMismatch ? 'right' : 'left') as 'left' | 'right',
 
     // MARGINS/PADDING
     marginStart: (val: number) =>
