@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/app-icon';
@@ -11,6 +11,8 @@ import { AppButton } from '@/components/ui/app-button';
 import { fontFamily } from '@/constants/fonts';
 import { MaxContentWidth, Radius, Shadows, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import i18n, { applyLanguage } from '@/i18n';
+import { reloadApp } from '@/lib/reload';
 import type { Lang } from '@/store/types';
 import { useAppStore } from '@/store/useAppStore';
 
@@ -24,6 +26,25 @@ export default function WelcomeScreen() {
   const router = useRouter();
   const language = useAppStore((s) => s.settings.language);
   const setLanguage = useAppStore((s) => s.setLanguage);
+  const markLanguageChosen = useAppStore((s) => s.markLanguageChosen);
+
+  // Picking a language whose direction differs from the native layer's has to
+  // reload before onboarding continues: I18nManager.forceRTL only takes effect
+  // on restart, so without this the setup form and the board that follow would
+  // be laid out in the previous direction. Record the choice first — the reload
+  // lands back in onboarding, and the flag is what sends it on to setup rather
+  // than asking for the language again.
+  const onSelect = (lang: Lang) => {
+    setLanguage(lang);
+    const { rtlChangePending } = applyLanguage(lang);
+    if (!rtlChangePending) return;
+    markLanguageChosen();
+    // A fixed-language t: the hook's t still holds the language being left.
+    const tt = i18n.getFixedT(lang);
+    Alert.alert(tt('manage.restartTitle'), tt('manage.restartBody'), [
+      { text: tt('manage.restartNow'), onPress: () => void reloadApp() },
+    ]);
+  };
 
   return (
     <ThemedView style={styles.container}>
@@ -44,14 +65,14 @@ export default function WelcomeScreen() {
             title={t('onboarding.arabic')}
             subtitle={t('onboarding.arabicAlt')}
             selected={language === 'ar'}
-            onPress={() => setLanguage('ar')}
+            onPress={() => onSelect('ar')}
           />
           <LanguageCard
             lang="en"
             title={t('onboarding.english')}
             subtitle={t('onboarding.englishAlt')}
             selected={language === 'en'}
-            onPress={() => setLanguage('en')}
+            onPress={() => onSelect('en')}
           />
         </View>
 

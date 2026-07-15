@@ -48,17 +48,19 @@ export interface Settings {
   /** Speak-grid tile scale, chosen during setup. */
   buttonSize: ButtonSize;
   /**
-   * Optional name of the person using the board. Empty string means unset;
-   * when present it personalises spoken phrases.
-   */
-  patientName: string;
-  /**
    * Fire a phrase on finger-lift inside the button rather than on touch-down,
    * so sliding off cancels. Helps with tremor.
    */
   activateOnRelease: boolean;
   /** Require a 3-second hold on the Manage dock button to leave the board. */
   protectManage: boolean;
+  /**
+   * True once the language has been picked on the welcome screen and the app
+   * has reloaded to apply its direction. The reload drops the carer back into
+   * onboarding, so this is what lets it resume at setup instead of asking for
+   * the language a second time.
+   */
+  languageChosen: boolean;
   /** False until the welcome + setup flow is finished. */
   onboarded: boolean;
 }

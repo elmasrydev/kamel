@@ -10,11 +10,14 @@ export const DEFAULT_SETTINGS: Settings = {
   language: 'en',
   contrast: 'standard',
   buttonSize: 'large',
-  patientName: '',
-  activateOnRelease: false,
+  // On by default: firing on touch-down makes every brush of the screen speak,
+  // and a phrase said by accident is one the person cannot take back. Waiting
+  // for the lift costs nothing and leaves sliding off as a way out.
+  activateOnRelease: true,
   // On by default: the board is handed to someone who taps everything, and an
   // accidental trip into Manage takes their voice away until a carer returns.
   protectManage: true,
+  languageChosen: false,
   onboarded: false,
 };
 
@@ -34,9 +37,9 @@ interface AppState {
   setLanguage: (language: Lang) => void;
   setContrast: (contrast: Contrast) => void;
   setButtonSize: (buttonSize: ButtonSize) => void;
-  setPatientName: (patientName: string) => void;
   setActivateOnRelease: (activateOnRelease: boolean) => void;
   setProtectManage: (protectManage: boolean) => void;
+  markLanguageChosen: () => void;
   completeOnboarding: () => void;
 
   toggleCategoryActive: (id: string) => void;
@@ -98,11 +101,12 @@ export const useAppStore = create<AppState>()(
       setLanguage: (language) => set((s) => ({ settings: { ...s.settings, language } })),
       setContrast: (contrast) => set((s) => ({ settings: { ...s.settings, contrast } })),
       setButtonSize: (buttonSize) => set((s) => ({ settings: { ...s.settings, buttonSize } })),
-      setPatientName: (patientName) => set((s) => ({ settings: { ...s.settings, patientName } })),
       setActivateOnRelease: (activateOnRelease) =>
         set((s) => ({ settings: { ...s.settings, activateOnRelease } })),
       setProtectManage: (protectManage) =>
         set((s) => ({ settings: { ...s.settings, protectManage } })),
+      markLanguageChosen: () =>
+        set((s) => ({ settings: { ...s.settings, languageChosen: true } })),
       completeOnboarding: () => set((s) => ({ settings: { ...s.settings, onboarded: true } })),
 
       toggleCategoryActive: (id) =>

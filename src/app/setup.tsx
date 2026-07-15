@@ -1,11 +1,9 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppIcon, Icon } from '@/components/app-icon';
-import { Field } from '@/components/manage/field';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { AppButton } from '@/components/ui/app-button';
@@ -22,76 +20,54 @@ import { useTheme } from '@/hooks/use-theme';
 import { useAppStore } from '@/store/useAppStore';
 
 /**
- * Second onboarding step: who the board is for, and how big its buttons are.
+ * Second onboarding step: how big the board's buttons are.
  * Voice is deliberately not asked here — every phrase already speaks, and a
  * carer can replace any one of them with a recording later.
  */
 export default function SetupScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const language = useAppStore((s) => s.settings.language);
-  const storedName = useAppStore((s) => s.settings.patientName);
   const buttonSize = useAppStore((s) => s.settings.buttonSize);
-  const setPatientName = useAppStore((s) => s.setPatientName);
   const setButtonSize = useAppStore((s) => s.setButtonSize);
   const completeOnboarding = useAppStore((s) => s.completeOnboarding);
 
-  const [name, setName] = useState(storedName);
-  const trimmed = name.trim();
-
   const onStart = () => {
-    setPatientName(trimmed);
     completeOnboarding();
     router.replace('/');
   };
 
   return (
     <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
-        <KeyboardAvoidingView
-          style={styles.flex}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-            <Badge />
+      {/* 'bottom' included because Start is pinned to the footer: without the
+          inset it lands under the Android navigation bar / home indicator. The
+          screens that leave it out either scroll or let the floating dock carry
+          its own inset. */}
+      <SafeAreaView style={styles.safeArea} edges={['top', 'bottom', 'left', 'right']}>
+        <ScrollView contentContainerStyle={styles.content}>
+          <Badge />
 
-            <ThemedText type="subtitle" style={styles.title}>
-              {t('onboarding.setupTitle')}
-            </ThemedText>
+          <ThemedText type="subtitle" style={styles.title}>
+            {t('onboarding.setupTitle')}
+          </ThemedText>
 
-            <View style={styles.section}>
-              <Field
-                label={`${t('onboarding.nameLabel')} ${t('onboarding.nameOptional')}`}
-                script={language}
-                value={name}
-                onChangeText={setName}
-                placeholder={t('onboarding.namePlaceholder')}
-              />
-              <SectionHelp>
-                {trimmed
-                  ? t('onboarding.nameHelp', { name: trimmed })
-                  : t('onboarding.nameHelpEmpty')}
-              </SectionHelp>
-            </View>
-
-            <SectionLabel>{t('onboarding.buttonSize')}</SectionLabel>
-            <View style={styles.sizes}>
-              {BUTTON_SIZES.map((size) => (
-                <ChoiceTile
-                  key={size}
-                  label={t(`onboarding.${size}`)}
-                  selected={buttonSize === size}
-                  onPress={() => setButtonSize(size)}>
-                  <SizePreview size={size} />
-                </ChoiceTile>
-              ))}
-            </View>
-            <SectionHelp>{t('onboarding.sizeHelp')}</SectionHelp>
-          </ScrollView>
-
-          <View style={styles.footer}>
-            <AppButton title={t('onboarding.start')} size="lg" fullWidth onPress={onStart} />
+          <SectionLabel>{t('onboarding.buttonSize')}</SectionLabel>
+          <View style={styles.sizes}>
+            {BUTTON_SIZES.map((size) => (
+              <ChoiceTile
+                key={size}
+                label={t(`onboarding.${size}`)}
+                selected={buttonSize === size}
+                onPress={() => setButtonSize(size)}>
+                <SizePreview size={size} />
+              </ChoiceTile>
+            ))}
           </View>
-        </KeyboardAvoidingView>
+          <SectionHelp>{t('onboarding.sizeHelp')}</SectionHelp>
+        </ScrollView>
+
+        <View style={styles.footer}>
+          <AppButton title={t('onboarding.start')} size="lg" fullWidth onPress={onStart} />
+        </View>
       </SafeAreaView>
     </ThemedView>
   );
@@ -144,7 +120,6 @@ function SizePreview({ size }: { size: ButtonSize }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, alignItems: 'center' },
-  flex: { flex: 1 },
   safeArea: {
     flex: 1,
     width: '100%',
@@ -168,9 +143,6 @@ const styles = StyleSheet.create({
     marginTop: Spacing.three,
     fontSize: 30,
     lineHeight: 38,
-  },
-  section: {
-    marginTop: Spacing.four,
   },
   sizes: {
     flexDirection: 'row',

@@ -20,8 +20,8 @@ describe('settings migration', () => {
     expect(migrated.language).toBe('ar');
     expect(CONTRASTS).toContain(migrated.contrast);
     expect(migrated.buttonSize).toBeDefined();
-    expect(migrated.patientName).toBe('');
     expect(typeof migrated.activateOnRelease).toBe('boolean');
+    expect(migrated.languageChosen).toBe(false);
     expect(typeof migrated.protectManage).toBe('boolean');
   });
 
@@ -30,20 +30,31 @@ describe('settings migration', () => {
   });
 
   it('keeps a stored value rather than letting the default win', () => {
-    const migrated = merge({ contrast: 'high', buttonSize: 'xlarge', protectManage: false });
+    const migrated = merge({
+      contrast: 'high',
+      buttonSize: 'xlarge',
+      protectManage: false,
+      activateOnRelease: false,
+    });
 
     expect(migrated.contrast).toBe('high');
     expect(migrated.buttonSize).toBe('xlarge');
     // Guards against a merge written the wrong way round, where the default
     // (true) would silently override a user who turned the gate off.
     expect(migrated.protectManage).toBe(false);
+    // Same hazard, and worse to get wrong: silently restoring the default here
+    // would change what a tap does under someone who had opted out of it.
+    expect(migrated.activateOnRelease).toBe(false);
   });
 
-  it('defaults to a resolvable contrast and an unprotected-by-default-off gate', () => {
+  it('ships a resolvable contrast and both safety defaults on', () => {
     expect(CONTRASTS).toContain(DEFAULT_SETTINGS.contrast);
     // The Manage gate protects a board handed to someone who taps everything,
     // so it must ship on.
     expect(DEFAULT_SETTINGS.protectManage).toBe(true);
+    // Likewise: firing on touch-down would speak on every accidental brush of
+    // the screen, so the board waits for the lift until a carer says otherwise.
+    expect(DEFAULT_SETTINGS.activateOnRelease).toBe(true);
     expect(DEFAULT_SETTINGS.onboarded).toBe(false);
   });
 });

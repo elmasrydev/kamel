@@ -47,11 +47,21 @@ export function LanguageSheet({ visible, onClose }: { visible: boolean; onClose:
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={t('manage.cancel')}>
+      {/* Both wrappers opt out of being accessibility elements. A Pressable is
+          one by default, which collapses everything inside it into a single
+          node — that hid the whole sheet, cards included, and left a screen
+          reader user with nothing to pick a language from. Touch dismissal is
+          unaffected; a screen reader dismisses by choosing a language, which
+          closes the sheet even when it is the one already selected. */}
+      <Pressable style={styles.backdrop} onPress={onClose} accessible={false}>
         {/* Stop taps inside the sheet from dismissing it. */}
         <Pressable
           style={[styles.sheet, Shadows.floating, { backgroundColor: theme.background }]}
-          onPress={() => {}}>
+          onPress={() => {}}
+          accessible={false}
+          // Keep focus inside the sheet rather than wandering onto the
+          // Settings rows it covers.
+          accessibilityViewIsModal>
           <ThemedText type="smallBold" style={styles.title}>
             {t('onboarding.chooseLanguage')}
           </ThemedText>

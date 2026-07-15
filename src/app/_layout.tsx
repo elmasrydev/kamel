@@ -17,6 +17,7 @@ export default function RootLayout() {
   const hydrated = useAppStore((s) => s.hydrated);
   const language = useAppStore((s) => s.settings.language);
   const contrast = useAppStore((s) => s.settings.contrast);
+  const languageChosen = useAppStore((s) => s.settings.languageChosen);
   const onboarded = useAppStore((s) => s.settings.onboarded);
   const [fontsLoaded] = useFonts(FontAssets);
   const [splashDone, setSplashDone] = useState(false);
@@ -67,8 +68,13 @@ export default function RootLayout() {
           <Stack.Screen name="about" />
         </Stack.Protected>
 
-        <Stack.Protected guard={!onboarded}>
+        {/* Welcome drops out of the stack once the language is settled, so the
+            reload it triggers resumes at setup instead of re-asking. */}
+        <Stack.Protected guard={!onboarded && !languageChosen}>
           <Stack.Screen name="welcome" />
+        </Stack.Protected>
+
+        <Stack.Protected guard={!onboarded}>
           <Stack.Screen name="setup" />
         </Stack.Protected>
       </Stack>

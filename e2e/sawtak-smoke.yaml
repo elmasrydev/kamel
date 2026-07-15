@@ -2,13 +2,34 @@ appId: com.sawtak.app
 ---
 - launchApp:
     clearState: true
+# A cleared store is not onboarded, so the board is two screens away. English is
+# already selected here, so tapping Continue needs no RTL restart.
+- extendedWaitUntil:
+    visible: "Continue"
+    timeout: 45000
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: "Start"
+    timeout: 20000
+- tapOn: "Start"
 - extendedWaitUntil:
     visible: ".*All.*"
     timeout: 45000
 - takeScreenshot: /tmp/sawtak-01-speak-en
-- tapOn: ".*Manage.*"
-- assertVisible: "Language"
+# Manage is hold-gated (3s) and default-on, so a tap deliberately does nothing.
+# Maestro's longPressOn takes no duration, so hold via a zero-distance swipe.
+# The dock lays out with logical start/end, so Manage sits on the right in LTR
+# and mirrors to the left in RTL — hence the different x below.
+- swipe:
+    start: "78%, 92%"
+    end: "78%, 92%"
+    duration: 4000
+- extendedWaitUntil:
+    visible: "Language"
+    timeout: 10000
 - takeScreenshot: /tmp/sawtak-02-manage-en
+# Language is a row on the Manage menu that opens a picker sheet.
+- tapOn: "Language"
 - tapOn: "العربية"
 - extendedWaitUntil:
     visible: "أعد التشغيل الآن"
@@ -19,9 +40,16 @@ appId: com.sawtak.app
     visible: ".*الكل.*"
     timeout: 60000
 - takeScreenshot: /tmp/sawtak-04-speak-ar
-- tapOn: ".*إدارة.*"
-- assertVisible: "اللغة"
+# Mirrored: the dock's Manage slot is on the left once the layout is RTL.
+- swipe:
+    start: "22%, 92%"
+    end: "22%, 92%"
+    duration: 4000
+- extendedWaitUntil:
+    visible: "اللغة"
+    timeout: 10000
 - takeScreenshot: /tmp/sawtak-05-manage-ar
+- tapOn: "اللغة"
 - tapOn: "English"
 - extendedWaitUntil:
     visible: "Restart now"
