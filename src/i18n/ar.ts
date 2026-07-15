@@ -5,6 +5,8 @@ const ar: TranslationSchema = {
     name: 'صوتك',
     nameAlt: 'Sawtak',
     tagline: 'نساعدك تعبّر عن احتياجك بلمسة واحدة.',
+    splashTagline: 'صوتك على بُعد لمسة.',
+    loading: 'جارٍ التحميل',
   },
   tabs: {
     speak: 'تحدّث',

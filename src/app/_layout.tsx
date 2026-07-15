@@ -3,8 +3,9 @@ import { Stack } from 'expo-router';
 import { DefaultTheme, ThemeProvider } from 'expo-router/react-navigation';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
+import { AnimatedSplash } from '@/components/splash';
 import { Colors } from '@/constants/theme';
 import { FontAssets } from '@/constants/fonts';
 import i18n, { applyLanguage } from '@/i18n';
@@ -18,7 +19,9 @@ export default function RootLayout() {
   const contrast = useAppStore((s) => s.settings.contrast);
   const onboarded = useAppStore((s) => s.settings.onboarded);
   const [fontsLoaded] = useFonts(FontAssets);
+  const [splashDone, setSplashDone] = useState(false);
   const ready = hydrated && fontsLoaded;
+  const onSplashDone = useCallback(() => setSplashDone(true), []);
 
   // Keep i18next + RTL in sync with the persisted language once the store loads.
   useEffect(() => {
@@ -26,7 +29,9 @@ export default function RootLayout() {
   }, [hydrated, language]);
 
   // Hold the native splash until the store and fonts are in, so the first
-  // frame is already in the right language, direction and contrast.
+  // frame is already in the right language, direction and contrast. The
+  // animated splash mounts in the same commit and matches the native image, so
+  // the handover reads as one continuous screen.
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
   }, [ready]);
@@ -67,6 +72,10 @@ export default function RootLayout() {
           <Stack.Screen name="setup" />
         </Stack.Protected>
       </Stack>
+
+      {/* Rendered last so it covers the app, which mounts underneath while the
+          splash plays and is therefore settled by the time it fades. */}
+      {!splashDone && <AnimatedSplash onDone={onSplashDone} />}
     </ThemeProvider>
   );
 }

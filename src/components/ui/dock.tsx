@@ -64,10 +64,14 @@ export function Dock({
   const theme = useTheme();
   const { t } = useTranslation();
   const screenReader = useScreenReader();
-  // A screen reader can only synthesise a discrete activation, never a 3s
-  // hold, so honouring the gate would lock those users out of Manage
-  // completely. They get a plain tap; the gate still guards direct touch.
-  const protectManage = protectManageSetting && !screenReader;
+  const manageIsActive = active === 'manage';
+  // Two cases drop the gate:
+  //  - already on Manage: there is nothing to guard, and holding would spin a
+  //    3-second ring only to arrive where we already are.
+  //  - a screen reader is driving: it can only synthesise a discrete
+  //    activation, never a hold, so honouring the gate would lock those users
+  //    out of Manage entirely. The gate still guards direct touch.
+  const protectManage = protectManageSetting && !screenReader && !manageIsActive;
   const [progress, setProgress] = useState(0);
   const [holding, setHolding] = useState(false);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -114,8 +118,6 @@ export function Dock({
       }
     }, TICK_MS);
   }, [protectManage, clear]);
-
-  const manageIsActive = active === 'manage';
 
   return (
     <>

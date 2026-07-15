@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/app-icon';
-import { SawtakLogo } from '@/components/sawtak-logo';
+import { SawtakLogo, Wordmark } from '@/components/sawtak-logo';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { AppButton } from '@/components/ui/app-button';
@@ -30,15 +30,9 @@ export default function WelcomeScreen() {
       <SafeAreaView style={styles.safeArea} edges={['top', 'bottom', 'left', 'right']}>
         <View style={styles.hero}>
           <SawtakLogo size={112} bubble={theme.primary} bars={theme.surface} />
-          <ThemedText type="title" style={styles.wordmark}>
-            {t('app.name')}
-          </ThemedText>
-          <ThemedText
-            type="subtitle"
-            themeColor="primary"
-            style={[styles.wordmarkAlt, { fontFamily: fontFamily('ar', 'semibold') }]}>
-            {t('app.nameAlt')}
-          </ThemedText>
+          <View style={styles.lockup}>
+            <Wordmark size={36} color={theme.text} altColor={theme.primary} />
+          </View>
           <ThemedText type="default" themeColor="textSecondary" style={styles.tagline}>
             {t('app.tagline')}
           </ThemedText>
@@ -138,14 +132,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: Spacing.one,
   },
-  wordmark: {
+  lockup: {
     marginTop: Spacing.three,
-    fontSize: 36,
-    lineHeight: 44,
-  },
-  wordmarkAlt: {
-    fontSize: 22,
-    lineHeight: 30,
   },
   tagline: {
     marginTop: Spacing.three,

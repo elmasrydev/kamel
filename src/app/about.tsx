@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/app-icon';
-import { SawtakLogo } from '@/components/sawtak-logo';
+import { SawtakLogo, Wordmark } from '@/components/sawtak-logo';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ScreenHeader } from '@/components/ui/screen-header';
@@ -28,15 +28,9 @@ export default function AboutScreen() {
 
           <View style={styles.hero}>
             <SawtakLogo size={84} bubble={theme.primary} bars={theme.background} />
-            <ThemedText type="subtitle" style={styles.name}>
-              {t('app.name')}
-            </ThemedText>
-            <ThemedText
-              type="default"
-              themeColor="primary"
-              style={{ fontFamily: fontFamily('ar', 'semibold') }}>
-              {t('app.nameAlt')}
-            </ThemedText>
+            <View style={styles.name}>
+              <Wordmark size={28} color={theme.text} altColor={theme.primary} />
+            </View>
             <View style={[styles.versionPill, { backgroundColor: theme.backgroundElement }]}>
               <ThemedText type="small" themeColor="textSecondary">
                 {t('about.version', { version: VERSION })}
@@ -114,8 +108,6 @@ const styles = StyleSheet.create({
   },
   name: {
     marginTop: Spacing.two,
-    fontSize: 28,
-    lineHeight: 36,
   },
   versionPill: {
     marginTop: Spacing.two,

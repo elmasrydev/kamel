@@ -3,6 +3,8 @@ const en = {
     name: 'Sawtak',
     nameAlt: 'صوتك',
     tagline: 'Helping you speak your needs with one tap.',
+    splashTagline: 'Your voice, one tap away.',
+    loading: 'Loading',
   },
   tabs: {
     speak: 'Speak',
